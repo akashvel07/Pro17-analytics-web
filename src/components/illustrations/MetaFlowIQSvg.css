@@ -1,0 +1,290 @@
+/* Scoped styles and keyframe animations for MetaFlowIQ™ inline SVG illustration */
+
+.metaflowiq-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 250;
+  margin-bottom: 1.5rem;
+  border-radius: 14px;
+  border: 1px solid #E5E1E2;
+  background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #F4F6FA 68%, #ECEFF5 100%);
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.metaflowiq-stage--flush {
+  margin-bottom: 0;
+  box-shadow: 0 10px 28px rgba(45, 40, 42, 0.06);
+}
+
+.product-overview-card:hover .metaflowiq-stage {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+
+.metaflowiq-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================================================
+   STAGE 1 (0% - 32%): Source packets glide into Orchestration Hub
+   Each source translates cleanly along its iso feeder vector to hub entry
+   ============================================================ */
+/* Source A (DB: -71,-41 -> -44,-41 -> -44,-12 -> Hub entry -22,-12) */
+.metaflowiq-pkt-a {
+  opacity: 0;
+  animation: metaflowiq-move-a 8.8s linear infinite;
+}
+
+@keyframes metaflowiq-move-a {
+  0%, 3% {
+    opacity: 0;
+    transform: translate(0px, 0px);
+  }
+  7% {
+    opacity: 1;
+    transform: translate(0px, 0px);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(27px, 13.5px);
+  }
+  23% {
+    opacity: 1;
+    transform: translate(-2px, 28px);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(20px, 39px);
+  }
+  33%, 100% {
+    opacity: 0;
+    transform: translate(22px, 40px);
+  }
+}
+
+/* Source B (SAAS: -71,0 -> Hub entry -22,0) */
+.metaflowiq-pkt-b {
+  opacity: 0;
+  animation: metaflowiq-move-b 8.8s cubic-bezier(0.32, 0.05, 0.22, 1) infinite;
+}
+
+@keyframes metaflowiq-move-b {
+  0%, 6% {
+    opacity: 0;
+    transform: translate(0px, 0px);
+  }
+  11% {
+    opacity: 1;
+    transform: translate(0px, 0px);
+  }
+  31% {
+    opacity: 1;
+    transform: translate(49px, 24.5px);
+  }
+  35%, 100% {
+    opacity: 0;
+    transform: translate(51px, 25.5px);
+  }
+}
+
+/* Source C (FILES: -71,41 -> -44,41 -> -44,12 -> Hub entry -22,12) */
+.metaflowiq-pkt-c {
+  opacity: 0;
+  animation: metaflowiq-move-c 8.8s linear infinite;
+}
+
+@keyframes metaflowiq-move-c {
+  0%, 9% {
+    opacity: 0;
+    transform: translate(0px, 0px);
+  }
+  13% {
+    opacity: 1;
+    transform: translate(0px, 0px);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(27px, 13.5px);
+  }
+  27% {
+    opacity: 1;
+    transform: translate(56px, -1px);
+  }
+  34% {
+    opacity: 1;
+    transform: translate(78px, 10px);
+  }
+  37%, 100% {
+    opacity: 0;
+    transform: translate(80px, 11px);
+  }
+}
+
+/* ============================================================
+   STAGE 2 (28% - 56%): Metadata-Driven Orchestration Hub Activation
+   ============================================================ */
+.metaflowiq-hub-slot-1 {
+  opacity: 0.35;
+  animation: metaflowiq-slot-1 8.8s ease-in-out infinite;
+}
+.metaflowiq-hub-slot-2 {
+  opacity: 0.35;
+  animation: metaflowiq-slot-2 8.8s ease-in-out infinite;
+}
+.metaflowiq-hub-slot-3 {
+  opacity: 0.35;
+  animation: metaflowiq-slot-3 8.8s ease-in-out infinite;
+}
+
+@keyframes metaflowiq-slot-1 {
+  0%, 27% { opacity: 0.35; }
+  33%, 84% { opacity: 1; }
+  92%, 100% { opacity: 0.35; }
+}
+@keyframes metaflowiq-slot-2 {
+  0%, 34% { opacity: 0.35; }
+  40%, 84% { opacity: 1; }
+  92%, 100% { opacity: 0.35; }
+}
+@keyframes metaflowiq-slot-3 {
+  0%, 41% { opacity: 0.35; }
+  47%, 84% { opacity: 1; }
+  92%, 100% { opacity: 0.35; }
+}
+
+.metaflowiq-hub-crimson {
+  opacity: 0.3;
+  animation: metaflowiq-hub-sync-led 8.8s ease-in-out infinite;
+}
+
+@keyframes metaflowiq-hub-sync-led {
+  0%, 28% { opacity: 0.3; }
+  35%, 52% { opacity: 1; }
+  58%, 100% { opacity: 0.3; }
+}
+
+/* ============================================================
+   STAGE 3 (50% - 86%): Well-ordered stream exits Hub -> Target
+   Output vector along +u from u=+20 to u=+54 (du=+34 => dx=+34, dy=+17)
+   ============================================================ */
+.metaflowiq-out-1 {
+  opacity: 0;
+  animation: metaflowiq-out-stream 8.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.metaflowiq-out-2 {
+  opacity: 0;
+  animation: metaflowiq-out-stream 8.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s infinite;
+}
+.metaflowiq-out-3 {
+  opacity: 0;
+  animation: metaflowiq-out-stream 8.8s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
+}
+
+@keyframes metaflowiq-out-stream {
+  0%, 49% {
+    opacity: 0;
+    transform: translate(0px, 0px);
+  }
+  54% {
+    opacity: 1;
+    transform: translate(3px, 1.5px);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(32px, 16px);
+  }
+  81%, 100% {
+    opacity: 0;
+    transform: translate(34px, 17px);
+  }
+}
+
+/* Target completion pulse */
+.metaflowiq-target-ready {
+  opacity: 0.3;
+  animation: metaflowiq-target-glow 8.8s ease-in-out infinite;
+}
+
+@keyframes metaflowiq-target-glow {
+  0%, 64% { opacity: 0.3; }
+  72%, 90% { opacity: 1; }
+  96%, 100% { opacity: 0.3; }
+}
+
+/* ============================================================
+   WORKFLOW CARD STAGE INDICATORS (01 CONNECT -> 02 ORCHESTRATE -> 03 AUTOMATE)
+   ============================================================ */
+.metaflowiq-stage-pill-1 {
+  opacity: 0.45;
+  animation: metaflowiq-pill-1 8.8s ease-in-out infinite;
+}
+.metaflowiq-stage-pill-2 {
+  opacity: 0.45;
+  animation: metaflowiq-pill-2 8.8s ease-in-out infinite;
+}
+.metaflowiq-stage-pill-3 {
+  opacity: 0.45;
+  animation: metaflowiq-pill-3 8.8s ease-in-out infinite;
+}
+
+@keyframes metaflowiq-pill-1 {
+  0%, 4% { opacity: 0.45; }
+  8%, 32% { opacity: 1; }
+  38%, 100% { opacity: 0.55; }
+}
+@keyframes metaflowiq-pill-2 {
+  0%, 28% { opacity: 0.45; }
+  34%, 56% { opacity: 1; }
+  62%, 100% { opacity: 0.55; }
+}
+@keyframes metaflowiq-pill-3 {
+  0%, 52% { opacity: 0.45; }
+  58%, 88% { opacity: 1; }
+  94%, 100% { opacity: 0.45; }
+}
+
+/* Reduced motion: clean static end-to-end orchestration snapshot */
+@media (prefers-reduced-motion: reduce) {
+  .metaflowiq-svg .metaflowiq-pkt-a,
+  .metaflowiq-svg .metaflowiq-pkt-b,
+  .metaflowiq-svg .metaflowiq-pkt-c,
+  .metaflowiq-svg .metaflowiq-hub-slot-1,
+  .metaflowiq-svg .metaflowiq-hub-slot-2,
+  .metaflowiq-svg .metaflowiq-hub-slot-3,
+  .metaflowiq-svg .metaflowiq-hub-crimson,
+  .metaflowiq-svg .metaflowiq-out-1,
+  .metaflowiq-svg .metaflowiq-out-2,
+  .metaflowiq-svg .metaflowiq-out-3,
+  .metaflowiq-svg .metaflowiq-target-ready,
+  .metaflowiq-svg .metaflowiq-stage-pill-1,
+  .metaflowiq-svg .metaflowiq-stage-pill-2,
+  .metaflowiq-svg .metaflowiq-stage-pill-3 {
+    animation: none !important;
+  }
+
+  .metaflowiq-svg .metaflowiq-pkt-a { opacity: 1; transform: translate(27px, 13.5px); }
+  .metaflowiq-svg .metaflowiq-pkt-b { opacity: 1; transform: translate(26px, 13px); }
+  .metaflowiq-svg .metaflowiq-pkt-c { opacity: 1; transform: translate(27px, 13.5px); }
+
+  .metaflowiq-svg .metaflowiq-hub-slot-1,
+  .metaflowiq-svg .metaflowiq-hub-slot-2,
+  .metaflowiq-svg .metaflowiq-hub-slot-3,
+  .metaflowiq-svg .metaflowiq-target-ready,
+  .metaflowiq-svg .metaflowiq-stage-pill-1,
+  .metaflowiq-svg .metaflowiq-stage-pill-2,
+  .metaflowiq-svg .metaflowiq-stage-pill-3 {
+    opacity: 1;
+  }
+
+  .metaflowiq-svg .metaflowiq-hub-crimson {
+    opacity: 0.85;
+  }
+
+  .metaflowiq-svg .metaflowiq-out-1 { opacity: 1; transform: translate(6px, 3px); }
+  .metaflowiq-svg .metaflowiq-out-2 { opacity: 1; transform: translate(17px, 8.5px); }
+  .metaflowiq-svg .metaflowiq-out-3 { opacity: 1; transform: translate(28px, 14px); }
+}

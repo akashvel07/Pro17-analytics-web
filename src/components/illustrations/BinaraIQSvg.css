@@ -1,0 +1,321 @@
+/* Scoped styles and keyframe animations for BinaraIQ™ inline SVG illustration */
+
+.binaraiq-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 250;
+  margin-bottom: 1.5rem;
+  border-radius: 14px;
+  border: 1px solid #E5E1E2;
+  background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #F4F6FA 68%, #ECEFF5 100%);
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.binaraiq-stage--flush {
+  margin-bottom: 0;
+  box-shadow: 0 10px 28px rgba(45, 40, 42, 0.06);
+}
+
+.product-overview-card:hover .binaraiq-stage {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+
+.binaraiq-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 1. Hero Pallet Movement: Receiving (-80, 30) -> Checkpoint (-12, 30) -> Bay B-04 (+64, 30)
+   Iso delta: u +144 => dx = +144, dy = +72 */
+.binaraiq-moving-asset {
+  animation: binaraiq-pallet-journey 8.4s cubic-bezier(0.32, 0.05, 0.22, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes binaraiq-pallet-journey {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 0px);
+  }
+  6% {
+    opacity: 1;
+    transform: translate(0px, 0px);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(66px, 33px);
+  }
+  44% {
+    opacity: 1;
+    transform: translate(74px, 37px);
+  }
+  68% {
+    opacity: 1;
+    transform: translate(144px, 72px);
+  }
+  88% {
+    opacity: 1;
+    transform: translate(144px, 72px);
+  }
+  95% {
+    opacity: 0;
+    transform: translate(144px, 72px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0px, 0px);
+  }
+}
+
+/* 2. Checkpoint UHF Scan Curtain */
+.binaraiq-scan-beam {
+  opacity: 0;
+  animation: binaraiq-scan-beam-pulse 8.4s ease-in-out infinite;
+}
+
+@keyframes binaraiq-scan-beam-pulse {
+  0%, 27% {
+    opacity: 0;
+  }
+  33% {
+    opacity: 0.92;
+  }
+  44% {
+    opacity: 0.85;
+  }
+  51%, 100% {
+    opacity: 0;
+  }
+}
+
+/* 3. Reader LED Signal (Crimson scan -> Blue verified) */
+.binaraiq-led-scan {
+  opacity: 0.35;
+  animation: binaraiq-led-crimson 8.4s ease-in-out infinite;
+}
+
+@keyframes binaraiq-led-crimson {
+  0%, 26% {
+    opacity: 0.35;
+  }
+  32%, 46% {
+    opacity: 1;
+  }
+  52%, 100% {
+    opacity: 0.25;
+  }
+}
+
+.binaraiq-led-verified {
+  opacity: 0;
+  animation: binaraiq-led-blue 8.4s ease-in-out infinite;
+}
+
+@keyframes binaraiq-led-blue {
+  0%, 46% {
+    opacity: 0;
+  }
+  52%, 88% {
+    opacity: 1;
+  }
+  95%, 100% {
+    opacity: 0;
+  }
+}
+
+/* 4. Telemetry Signal Traveling from UHF Reader to Asset Record */
+.binaraiq-telemetry-pulse {
+  stroke-dasharray: 22 140;
+  stroke-dashoffset: 22;
+  opacity: 0;
+  animation: binaraiq-telemetry-travel 8.4s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+
+@keyframes binaraiq-telemetry-travel {
+  0%, 35% {
+    opacity: 0;
+    stroke-dashoffset: 22;
+  }
+  38% {
+    opacity: 1;
+    stroke-dashoffset: 22;
+  }
+  53% {
+    opacity: 1;
+    stroke-dashoffset: -120;
+  }
+  57%, 100% {
+    opacity: 0;
+    stroke-dashoffset: -120;
+  }
+}
+
+/* 5. Destination Bay Target Ring & Location Marker Pin */
+.binaraiq-dest-ring {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: binaraiq-dest-ring-pop 8.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes binaraiq-dest-ring-pop {
+  0%, 46% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  54% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+  66%, 88% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  95%, 100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+.binaraiq-location-pin {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: binaraiq-pin-activate 8.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes binaraiq-pin-activate {
+  0%, 46% {
+    opacity: 0.38;
+    transform: translateY(-4px) scale(0.92);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0px) scale(1.06);
+  }
+  63%, 88% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+  95%, 100% {
+    opacity: 0.38;
+    transform: translateY(-4px) scale(0.92);
+  }
+}
+
+.binaraiq-pin-active-fill {
+  opacity: 0;
+  animation: binaraiq-pin-color 8.4s ease-in-out infinite;
+}
+
+@keyframes binaraiq-pin-color {
+  0%, 46% {
+    opacity: 0;
+  }
+  52%, 88% {
+    opacity: 1;
+  }
+  95%, 100% {
+    opacity: 0;
+  }
+}
+
+/* 6. Asset Record Card State Resolution */
+.binaraiq-record-pending {
+  animation: binaraiq-record-pending-fade 8.4s ease-in-out infinite;
+}
+
+@keyframes binaraiq-record-pending-fade {
+  0%, 45% {
+    opacity: 1;
+  }
+  51%, 90% {
+    opacity: 0;
+  }
+  96%, 100% {
+    opacity: 1;
+  }
+}
+
+.binaraiq-record-resolved {
+  opacity: 0;
+  animation: binaraiq-record-resolved-show 8.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes binaraiq-record-resolved-show {
+  0%, 47% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  54%, 88% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+  95%, 100% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+/* Reduced motion: clean, legible static showcase at resolved checkpoint/destination */
+@media (prefers-reduced-motion: reduce) {
+  .binaraiq-svg .binaraiq-moving-asset,
+  .binaraiq-svg .binaraiq-scan-beam,
+  .binaraiq-svg .binaraiq-led-scan,
+  .binaraiq-svg .binaraiq-led-verified,
+  .binaraiq-svg .binaraiq-telemetry-pulse,
+  .binaraiq-svg .binaraiq-dest-ring,
+  .binaraiq-svg .binaraiq-location-pin,
+  .binaraiq-svg .binaraiq-pin-active-fill,
+  .binaraiq-svg .binaraiq-record-pending,
+  .binaraiq-svg .binaraiq-record-resolved {
+    animation: none !important;
+  }
+
+  .binaraiq-svg .binaraiq-moving-asset {
+    opacity: 1;
+    transform: translate(144px, 72px);
+  }
+
+  .binaraiq-svg .binaraiq-scan-beam {
+    opacity: 0.35;
+  }
+
+  .binaraiq-svg .binaraiq-led-scan {
+    opacity: 0.25;
+  }
+
+  .binaraiq-svg .binaraiq-led-verified {
+    opacity: 1;
+  }
+
+  .binaraiq-svg .binaraiq-telemetry-pulse {
+    opacity: 0;
+  }
+
+  .binaraiq-svg .binaraiq-dest-ring {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+
+  .binaraiq-svg .binaraiq-location-pin {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+
+  .binaraiq-svg .binaraiq-pin-active-fill {
+    opacity: 1;
+  }
+
+  .binaraiq-svg .binaraiq-record-pending {
+    opacity: 0;
+  }
+
+  .binaraiq-svg .binaraiq-record-resolved {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}

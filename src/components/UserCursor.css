@@ -1,0 +1,171 @@
+/* ============================================================
+   UserCursor Component Styles
+   Figma/OriginKit-style multiplayer interactive cursor follower
+   ============================================================ */
+
+/* The root cursor follower overlay - purely visual, passes all pointer events through */
+.user-cursor-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 999999;
+  overflow: hidden;
+  transition: opacity 0.2s ease;
+}
+
+.user-cursor-container.cursor-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Optional full custom pointer mode (when hideNativeCursor is explicitly true) */
+body.hide-native-cursor,
+body.hide-native-cursor * {
+  cursor: none !important;
+}
+
+/* Sleek trailing follower ring / dot that springs behind the mouse */
+.user-cursor-follower {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  margin-left: -14px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--color-primary-red) 45%, transparent);
+  background: color-mix(in srgb, var(--color-primary-red) 8%, transparent);
+  pointer-events: none;
+  will-change: transform;
+  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease,
+              background-color 0.2s ease;
+}
+
+.user-cursor-follower.is-hovering {
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  margin-left: -22px;
+  border-color: color-mix(in srgb, var(--color-primary-red) 85%, transparent);
+  background: color-mix(in srgb, var(--color-primary-red) 15%, transparent);
+  backdrop-filter: blur(1px);
+}
+
+.user-cursor-follower.is-clicking {
+  transform: scale(0.85) !important;
+  background: color-mix(in srgb, var(--color-primary-red) 30%, transparent);
+}
+
+/* Custom Pointer Arrow (if enabled or in custom pointer mode) */
+.user-cursor-pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+  transition: transform 0.04s linear;
+}
+
+.user-cursor-pointer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Trailing Pill / Name Tag (Figma & OriginKit style) */
+.user-cursor-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 5px 9px;
+  border-radius: 9999px;
+  background: #2D282A;
+  color: #FFFFFF;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.15);
+  user-select: none;
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.08s linear;
+}
+
+.user-cursor-badge.is-hovering {
+  background: var(--color-primary-red);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-primary-red) 45%, transparent), 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+}
+
+/* Pulsing Status Dot */
+.user-cursor-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 8px #22C55E;
+  display: inline-block;
+  animation: cursor-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.user-cursor-badge.is-hovering .user-cursor-dot {
+  background: #FFFFFF;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+.user-cursor-label {
+  line-height: 1;
+}
+
+/* Click Ripple Ring */
+.user-cursor-ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  margin-left: -18px;
+  border-radius: 50%;
+  border: 2px solid var(--color-primary-red);
+  pointer-events: none;
+  animation: cursor-ripple-anim 0.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes cursor-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes cursor-ripple-anim {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
