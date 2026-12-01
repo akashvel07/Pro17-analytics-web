@@ -2,9 +2,10 @@ import React from 'react';
 import './BinaraIQSvg.css';
 
 // Deterministic 2:1 isometric projection:
-// +u goes down-right (lane flow), +v goes down-left, +h goes straight up.
-const ORIGIN_X = 206;
-const ORIGIN_Y = 142;
+// +u goes down-right, +v goes down-left, +h goes straight up.
+const ORIGIN_X = 204;
+const ORIGIN_Y = 148;
+const OUTLINE = '#1E1A1B';
 
 function iso(u, v, h = 0) {
   return [
@@ -13,8 +14,186 @@ function iso(u, v, h = 0) {
   ];
 }
 
-function pts(coords) {
-  return coords.map(([u, v, h = 0]) => iso(u, v, h).join(',')).join(' ');
+function mid(a, b) {
+  return [Math.round(((a[0] + b[0]) / 2) * 10) / 10, Math.round(((a[1] + b[1]) / 2) * 10) / 10];
+}
+
+function qMid(p0, p1, p2) {
+  return mid(mid(p0, p1), mid(p1, p2));
+}
+
+function fmt(p) {
+  return `${p[0]} ${p[1]}`;
+}
+
+/**
+ * Rounded-corner isometric rectangle path at height h
+ */
+function roundedIsoRectPath(u0, u1, v0, v1, h, r) {
+  const c0 = iso(u0, v0, h);
+  const c1 = iso(u1, v0, h);
+  const c2 = iso(u1, v1, h);
+  const c3 = iso(u0, v1, h);
+
+  const p0a = iso(u0, v0 + r, h);
+  const p0b = iso(u0 + r, v0, h);
+  const p1a = iso(u1 - r, v0, h);
+  const p1b = iso(u1, v0 + r, h);
+  const p2a = iso(u1, v1 - r, h);
+  const p2b = iso(u1 - r, v1, h);
+  const p3a = iso(u0 + r, v1, h);
+  const p3b = iso(u0, v1 - r, h);
+
+  return [
+    `M ${fmt(p0b)}`,
+    `L ${fmt(p1a)} Q ${fmt(c1)} ${fmt(p1b)}`,
+    `L ${fmt(p2a)} Q ${fmt(c2)} ${fmt(p2b)}`,
+    `L ${fmt(p3a)} Q ${fmt(c3)} ${fmt(p3b)}`,
+    `L ${fmt(p0a)} Q ${fmt(c0)} ${fmt(p0b)} Z`
+  ].join(' ');
+}
+
+/**
+ * Rounded-corner extruded 3D isometric hardware chassis with bevel & crisp outline
+ */
+function IsoRoundedChassis({
+  u0,
+  u1,
+  v0,
+  v1,
+  h0,
+  h1,
+  r = 5,
+  topFill = '#FFFFFF',
+  sideFill,
+  stroke = OUTLINE,
+  strokeWidth = 1.4,
+  bevelColor = null,
+  shadowOffset = 4
+}) {
+  // Top face corners & edge tangents
+  const c1t = iso(u1, v0, h1);
+  const c2t = iso(u1, v1, h1);
+  const c3t = iso(u0, v1, h1);
+
+  const p1at = iso(u1 - r, v0, h1);
+  const p1bt = iso(u1, v0 + r, h1);
+  const p2at = iso(u1, v1 - r, h1);
+  const p2bt = iso(u1 - r, v1, h1);
+  const p3at = iso(u0 + r, v1, h1);
+  const p3bt = iso(u0, v1 - r, h1);
+
+  const rightMidT = qMid(p1at, c1t, p1bt);
+  const rightCtrlT = mid(c1t, p1bt);
+  const leftMidT = qMid(p3at, c3t, p3bt);
+  const leftCtrlT = mid(c3t, p3at);
+
+  // Bottom face corresponding points at h0
+  const c1b = iso(u1, v0, h0);
+  const c2b = iso(u1, v1, h0);
+  const c3b = iso(u0, v1, h0);
+
+  const p1ab = iso(u1 - r, v0, h0);
+  const p1bb = iso(u1, v0 + r, h0);
+  const p2ab = iso(u1, v1 - r, h0);
+  const p2bb = iso(u1 - r, v1, h0);
+  const p3ab = iso(u0 + r, v1, h0);
+  const p3bb = iso(u0, v1 - r, h0);
+
+  const rightMidB = qMid(p1ab, c1b, p1bb);
+  const rightCtrlB = mid(c1b, p1bb);
+  const leftMidB = qMid(p3ab, c3b, p3bb);
+  const leftCtrlB = mid(c3b, p3ab);
+
+  const wallD = [
+    `M ${fmt(leftMidT)}`,
+    `Q ${fmt(leftCtrlT)} ${fmt(p3at)}`,
+    `L ${fmt(p2bt)} Q ${fmt(c2t)} ${fmt(p2at)}`,
+    `L ${fmt(p1bt)} Q ${fmt(rightCtrlT)} ${fmt(rightMidT)}`,
+    `L ${fmt(rightMidB)}`,
+    `Q ${fmt(rightCtrlB)} ${fmt(p1bb)}`,
+    `L ${fmt(p2ab)} Q ${fmt(c2b)} ${fmt(p2bb)}`,
+    `L ${fmt(p3ab)} Q ${fmt(leftCtrlB)} ${fmt(leftMidB)} Z`
+  ].join(' ');
+
+  const topD = roundedIsoRectPath(u0, u1, v0, v1, h1, r);
+
+  // Subtle vertical front corner highlight crease
+  const frontCreaseTop = iso(u1, v1, h1);
+  const frontCreaseBot = iso(u1, v1, h0);
+
+  // Inner top rim bevel if requested
+  const pad = Math.min(2.6, r * 0.55);
+  const rimD = bevelColor ? roundedIsoRectPath(u0 + pad, u1 - pad, v0 + pad, v1 - pad, h1, Math.max(1.5, r - pad)) : null;
+
+  return (
+    <g>
+      {shadowOffset > 0 && (
+        <path
+          d={roundedIsoRectPath(u0 - 1.5, u1 + 1.5, v0 - 1.5, v1 + 1.5, h0 - shadowOffset, r + 1.5)}
+          fill="#1E1A1B"
+          opacity="0.92"
+        />
+      )}
+      <path d={wallD} fill={sideFill} stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" />
+      <line
+        x1={frontCreaseTop[0]}
+        y1={frontCreaseTop[1]}
+        x2={frontCreaseBot[0]}
+        y2={frontCreaseBot[1]}
+        stroke={stroke}
+        strokeWidth={0.75}
+        strokeOpacity="0.28"
+      />
+      <path d={topD} fill={topFill} stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" />
+      {rimD && (
+        <path d={rimD} fill="none" stroke={bevelColor} strokeWidth="1.3" strokeLinejoin="round" />
+      )}
+    </g>
+  );
+}
+
+/**
+ * True 2:1 isometric cylinder with crisp contour & recessed top rim option
+ */
+function IsoCylinder({
+  u,
+  v,
+  radius,
+  h0,
+  h1,
+  topFill = '#FFFFFF',
+  sideFill,
+  stroke = OUTLINE,
+  strokeWidth = 1.4,
+  rimStroke = null,
+  shadow = false
+}) {
+  const rx = Math.round(radius * 1.414 * 10) / 10;
+  const ry = Math.round(radius * 0.707 * 10) / 10;
+  const [cx, cyTop] = iso(u, v, h1);
+  const [, cyBot] = iso(u, v, h0);
+
+  const wallD = [
+    `M ${cx - rx} ${cyTop}`,
+    `L ${cx - rx} ${cyBot}`,
+    `A ${rx} ${ry} 0 0 0 ${cx + rx} ${cyBot}`,
+    `L ${cx + rx} ${cyTop}`,
+    `A ${rx} ${ry} 0 0 1 ${cx - rx} ${cyTop} Z`
+  ].join(' ');
+
+  return (
+    <g>
+      {shadow && (
+        <ellipse cx={cx} cy={cyBot + 3.5} rx={rx + 1.5} ry={ry + 0.8} fill="#1E1A1B" opacity="0.88" />
+      )}
+      <path d={wallD} fill={sideFill} stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" />
+      <ellipse cx={cx} cy={cyTop} rx={rx} ry={ry} fill={topFill} stroke={stroke} strokeWidth={strokeWidth} />
+      {rimStroke && (
+        <ellipse cx={cx} cy={cyTop} rx={rx * 0.72} ry={ry * 0.72} fill="none" stroke={rimStroke} strokeWidth="1.6" />
+      )}
+    </g>
+  );
 }
 
 function IsoBox({
@@ -27,59 +206,34 @@ function IsoBox({
   topFill,
   leftFill,
   rightFill,
-  stroke = 'none',
-  strokeWidth = 0.75
+  stroke = OUTLINE,
+  strokeWidth = 1.1
 }) {
-  const top = pts([
-    [u0, v0, h1],
-    [u1, v0, h1],
-    [u1, v1, h1],
-    [u0, v1, h1]
-  ]);
-  const left = pts([
-    [u0, v1, h1],
-    [u1, v1, h1],
-    [u1, v1, h0],
-    [u0, v1, h0]
-  ]);
-  const right = pts([
-    [u1, v0, h1],
-    [u1, v1, h1],
-    [u1, v1, h0],
-    [u1, v0, h0]
-  ]);
-
+  const pts = (coords) => coords.map(([u, v, h = 0]) => iso(u, v, h).join(',')).join(' ');
   return (
     <g stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round">
-      <polygon points={left} fill={leftFill} />
-      <polygon points={right} fill={rightFill} />
-      <polygon points={top} fill={topFill} />
+      <polygon points={pts([[u0, v1, h1], [u1, v1, h1], [u1, v1, h0], [u0, v1, h0]])} fill={leftFill} />
+      <polygon points={pts([[u1, v0, h1], [u1, v1, h1], [u1, v1, h0], [u1, v0, h0]])} fill={rightFill} />
+      <polygon points={pts([[u0, v0, h1], [u1, v0, h1], [u1, v1, h1], [u0, v1, h1]])} fill={topFill} />
     </g>
   );
 }
 
-// Precompute key coordinates for precision alignment
-const readerAnchor = iso(-12, 30, 63);
-const recordAnchor = [246, 46];
-const telemetryPathD = `M ${readerAnchor[0]} ${readerAnchor[1]} L ${readerAnchor[0]} 46 L ${recordAnchor[0]} ${recordAnchor[1]}`;
+// Key geometric anchors
+const gateTurretCenter = iso(-10, 24, 58);
+const destCenter = iso(74, 24, 2);
+const pinAnchor = iso(74, 24, 49);
+const orbitalCenter = iso(-6, 10, 0);
 
-const pinAnchor = iso(64, 30, 40);
-const destCenter = iso(64, 30, 0.5);
+// Socketed conduit path from UHF Gate plinth -> Destination Bay B-04
+const conduitToBayD = `M ${iso(10, 24, 2)[0]} ${iso(10, 24, 2)[1]} L ${iso(52, 24, 2)[0]} ${iso(52, 24, 2)[1]}`;
+// Socketed conduit path from UHF Gate plinth -> Smart Storage Bay
+const conduitToRackD = `M ${iso(6, 2, 2)[0]} ${iso(6, 2, 2)[1]} L ${iso(38, -14, 2)[0]} ${iso(38, -14, 2)[1]}`;
+// Socketed conduit path from Inbound Receiving Pad -> UHF Gate plinth
+const conduitFromRecvD = `M ${iso(-64, 24, 2)[0]} ${iso(-64, 24, 2)[1]} L ${iso(-30, 24, 2)[0]} ${iso(-30, 24, 2)[1]}`;
 
 export default function BinaraIQSvg({ className = '' }) {
-  // Subtle isometric floor grid lines
-  const gridU = [-80, -40, 0, 40, 80];
-  const gridV = [-48, -16, 16, 48];
-
-  // Stocked rack containers (cool architectural slate/blue)
-  const rackBoxes = [
-    // Lower tier
-    { u0: 32, u1: 58, v0: -54, v1: -28, h0: 4, h1: 20, top: '#FFFFFF', left: '#DCE4F4', right: '#B8C7E4' },
-    { u0: 66, u1: 94, v0: -54, v1: -28, h0: 4, h1: 20, top: '#F5F7FC', left: '#CBD6EC', right: '#A5B7DC' },
-    // Upper tier
-    { u0: 32, u1: 58, v0: -54, v1: -28, h0: 27, h1: 42, top: '#F5F7FC', left: '#D4DDF0', right: '#AEBEE0' },
-    { u0: 68, u1: 94, v0: -54, v1: -28, h0: 27, h1: 40, top: '#FFFFFF', left: '#E1E8F7', right: '#BFCCE8' }
-  ];
+  const ringRx = 166;
 
   return (
     <div className={`binaraiq-stage ${className}`.trim()}>
@@ -91,133 +245,323 @@ export default function BinaraIQSvg({ className = '' }) {
         xmlns="http://www.w3.org/2000/svg"
       >
         <title id="binaraiq-svg-title">
-          BinaraIQ Connected Asset Intelligence Illustration
+          BinaraIQ Connected Asset Intelligence Hardware Scene
         </title>
         <desc id="binaraiq-svg-desc">
-          Isometric warehouse receiving workflow showing a tagged pallet moving through a UHF checkpoint reader, triggering a location marker update at Bay B-04 and resolving the asset record.
+          Rounded isometric warehouse receiving and asset tracking hardware showing a tagged pallet traveling from the receiving pad through a UHF checkpoint turret into Bay B-04, updating the location beacon and status readout.
         </desc>
 
         <defs>
-          <linearGradient id="binaraiq-floor-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="100%" stopColor="#EFF3FA" />
+          <linearGradient id="binaraiq-wall-slate" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#EEF2FA" />
+            <stop offset="48%" stopColor="#D7E0F1" />
+            <stop offset="100%" stopColor="#B6C6E2" />
           </linearGradient>
 
-          <linearGradient id="binaraiq-beam-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#A21D21" stopOpacity="0.42" />
-            <stop offset="65%" stopColor="#243D88" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#243D88" stopOpacity="0.04" />
+          <linearGradient id="binaraiq-wall-navy" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#463E41" />
+            <stop offset="50%" stopColor="#2D282A" />
+            <stop offset="100%" stopColor="#1A1617" />
           </linearGradient>
 
-          <linearGradient id="binaraiq-card-shadow" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#2D282A" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#2D282A" stopOpacity="0.02" />
+          <linearGradient id="binaraiq-wall-blue" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#4C68BA" />
+            <stop offset="52%" stopColor="#243D88" />
+            <stop offset="100%" stopColor="#182A5E" />
+          </linearGradient>
+
+          <linearGradient id="binaraiq-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#243D88" stopOpacity="0.85" />
+            <stop offset="50%" stopColor="#94A7D1" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#A21D21" stopOpacity="0.85" />
+          </linearGradient>
+
+          <linearGradient id="binaraiq-projection-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="#243D88" stopOpacity="0.28" />
+            <stop offset="55%" stopColor="#5C78CC" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.02" />
+          </linearGradient>
+
+          <linearGradient id="binaraiq-beam-curtain" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#A21D21" stopOpacity="0.45" />
+            <stop offset="70%" stopColor="#243D88" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#243D88" stopOpacity="0.05" />
           </linearGradient>
         </defs>
 
         {/* ============================================================
-            LAYER 1: ISOMETRIC WAREHOUSE PLATFORM & TRANSIT LANE
+            LAYER 1: PERIMETER ORBITAL RING & SOCKETED FLOOR CONDUITS
             ============================================================ */}
         <g id="binaraiq-layer-platform">
-          {/* Soft ambient ground shadow under platform */}
-          <polygon
-            points={pts([
-              [-112, -74, -13],
-              [118, -74, -13],
-              [118, 75, -13],
-              [-112, 75, -13]
-            ])}
-            fill="#2D282A"
-            opacity="0.06"
+          {/* Sweeping isometric floor orbital ring */}
+          <ellipse
+            cx={orbitalCenter[0]}
+            cy={orbitalCenter[1] + 12}
+            rx={ringRx}
+            ry={ringRx * 0.48}
+            fill="none"
+            stroke="url(#binaraiq-ring-grad)"
+            strokeWidth="2.2"
           />
 
-          {/* Isometric Floor Slab */}
-          <IsoBox
-            u0={-110}
-            u1={115}
-            v0={-72}
-            v1={72}
-            h0={-8}
-            h1={0}
-            topFill="url(#binaraiq-floor-grad)"
-            leftFill="#DCE2EE"
-            rightFill="#C5CEE2"
-            stroke="#D2DAE8"
-            strokeWidth={0.8}
+          {/* Subtle lane track connecting Receiving -> UHF Gate -> Bay B-04 */}
+          <path
+            d={conduitFromRecvD}
+            fill="none"
+            stroke="#1E1A1B"
+            strokeWidth="4.2"
+            strokeLinecap="round"
           />
-
-          {/* Subtle architectural floor grid */}
-          <g stroke="#E3E8F2" strokeWidth="0.75">
-            {gridU.map((u) => {
-              const [x1, y1] = iso(u, -72, 0);
-              const [x2, y2] = iso(u, 72, 0);
-              return <line key={`gu-${u}`} x1={x1} y1={y1} x2={x2} y2={y2} />;
-            })}
-            {gridV.map((v) => {
-              const [x1, y1] = iso(-110, v, 0);
-              const [x2, y2] = iso(115, v, 0);
-              return <line key={`gv-${v}`} x1={x1} y1={y1} x2={x2} y2={y2} />;
-            })}
-          </g>
-
-          {/* Inbound Receiving Apron */}
-          <polygon
-            points={pts([
-              [-98, 12, 0.2],
-              [-60, 12, 0.2],
-              [-60, 48, 0.2],
-              [-98, 48, 0.2]
-            ])}
-            fill="#E6ECF7"
-            stroke="#CBD6EC"
-            strokeWidth="0.8"
-          />
-
-          {/* Transit Lane Track */}
-          <polygon
-            points={pts([
-              [-60, 16, 0.2],
-              [86, 16, 0.2],
-              [86, 44, 0.2],
-              [-60, 44, 0.2]
-            ])}
-            fill="#EDF1F9"
-          />
-
-          {/* Dashed center route line from Receiving through Checkpoint to Bay B-04 */}
-          <line
-            x1={iso(-80, 30, 0.4)[0]}
-            y1={iso(-80, 30, 0.4)[1]}
-            x2={iso(64, 30, 0.4)[0]}
-            y2={iso(64, 30, 0.4)[1]}
-            stroke="#94A7D1"
-            strokeWidth="1.5"
+          <path
+            d={conduitFromRecvD}
+            fill="none"
+            stroke="#CBD5E8"
+            strokeWidth="1.6"
             strokeDasharray="4 4"
+            strokeLinecap="round"
           />
 
-          {/* Zone Micro-Labels */}
-          <g transform={`translate(${iso(-88, 56, 0)[0]}, ${iso(-88, 56, 0)[1]}) rotate(26.565)`}>
-            <text
-              x="0"
-              y="0"
-              fill="#6E686A"
-              fontSize="8.5"
-              fontWeight="700"
-              letterSpacing="0.08em"
-              fontFamily="var(--font-sans)"
-            >
-              RECEIVING
-            </text>
+          <path
+            d={conduitToRackD}
+            fill="none"
+            stroke="#1E1A1B"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+
+          <path
+            d={conduitToBayD}
+            fill="none"
+            stroke="#1E1A1B"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+          />
+          <path
+            className="binaraiq-conduit-pulse"
+            d={conduitToBayD}
+            fill="none"
+            stroke="#A21D21"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        </g>
+
+        {/* ============================================================
+            LAYER 2: INBOUND RECEIVING DOCK PAD (LEFT)
+            ============================================================ */}
+        <g id="binaraiq-layer-receiving-pad">
+          <IsoRoundedChassis
+            u0={-106}
+            u1={-66}
+            v0={8}
+            v1={40}
+            h0={0}
+            h1={11}
+            r={6}
+            topFill="#FFFFFF"
+            sideFill="url(#binaraiq-wall-slate)"
+            bevelColor="#243D88"
+            shadowOffset={3.5}
+          />
+
+          {/* Front skirt panel seam & socket block */}
+          <IsoBox
+            u0={-68}
+            u1={-62}
+            v0={20}
+            v1={28}
+            h0={1}
+            h1={6}
+            topFill="#FFFFFF"
+            leftFill="#D7E0F1"
+            rightFill="#B6C6E2"
+            strokeWidth={1.1}
+          />
+          {/* Micro status dots on left skirt */}
+          <circle cx={iso(-94, 40.3, 5.5)[0]} cy={iso(-94, 40.3, 5.5)[1]} r="1.4" fill="#243D88" />
+          <circle cx={iso(-88, 40.3, 5.5)[0]} cy={iso(-88, 40.3, 5.5)[1]} r="1.4" fill="#A21D21" />
+
+          {/* Inbound pad top target chevron */}
+          <polygon
+            points={[
+              iso(-94, 18, 11.3),
+              iso(-78, 24, 11.3),
+              iso(-94, 30, 11.3),
+              iso(-90, 24, 11.3)
+            ].map((p) => p.join(',')).join(' ')}
+            fill="#E5ECF8"
+            stroke="#243D88"
+            strokeWidth="1"
+          />
+        </g>
+
+        {/* ============================================================
+            LAYER 3: SMART STORAGE RACK MODULE (BACK-RIGHT)
+            ============================================================ */}
+        <g id="binaraiq-layer-storage">
+          {/* Rounded hardware base plinth */}
+          <IsoRoundedChassis
+            u0={26}
+            u1={92}
+            v0={-58}
+            v1={-12}
+            h0={0}
+            h1={10}
+            r={6}
+            topFill="#F7F9FD"
+            sideFill="url(#binaraiq-wall-slate)"
+            bevelColor="#C4D1EA"
+            shadowOffset={3.5}
+          />
+
+          {/* Socket port at front-left of storage plinth */}
+          <IsoBox
+            u0={34}
+            u1={42}
+            v0={-16}
+            v1={-9}
+            h0={1}
+            h1={6}
+            topFill="#FFFFFF"
+            leftFill="#D7E0F1"
+            rightFill="#B6C6E2"
+            strokeWidth={1.1}
+          />
+
+          {/* Rounded rack structural frame & stocked cargo pods */}
+          <IsoRoundedChassis
+            u0={34}
+            u1={84}
+            v0={-50}
+            v1={-20}
+            h0={10}
+            h1={46}
+            r={5}
+            topFill="#3E373A"
+            sideFill="url(#binaraiq-wall-navy)"
+            bevelColor="#243D88"
+            shadowOffset={0}
+          />
+
+          {/* 2x2 Recessed Cargo Bays visible on left-front face */}
+          <g stroke={OUTLINE} strokeWidth="1" strokeLinejoin="round">
+            {/* Bay 1 (Upper-Left) */}
+            <polygon
+              points={[
+                iso(38, -19.8, 30),
+                iso(57, -19.8, 30),
+                iso(57, -19.8, 41),
+                iso(38, -19.8, 41)
+              ].map((p) => p.join(',')).join(' ')}
+              fill="#FFFFFF"
+            />
+            {/* Bay 2 (Upper-Right) */}
+            <polygon
+              points={[
+                iso(61, -19.8, 30),
+                iso(80, -19.8, 30),
+                iso(80, -19.8, 41),
+                iso(61, -19.8, 41)
+              ].map((p) => p.join(',')).join(' ')}
+              fill="#DCE5F7"
+            />
+            {/* Bay 3 (Lower-Left) */}
+            <polygon
+              points={[
+                iso(38, -19.8, 15),
+                iso(57, -19.8, 15),
+                iso(57, -19.8, 26),
+                iso(38, -19.8, 26)
+              ].map((p) => p.join(',')).join(' ')}
+              fill="#E8EEF9"
+            />
+            {/* Bay 4 (Lower-Right - blue highlighted slot) */}
+            <polygon
+              points={[
+                iso(61, -19.8, 15),
+                iso(80, -19.8, 15),
+                iso(80, -19.8, 26),
+                iso(61, -19.8, 26)
+              ].map((p) => p.join(',')).join(' ')}
+              fill="#243D88"
+            />
           </g>
 
-          <g transform={`translate(${iso(48, 55, 0)[0]}, ${iso(48, 55, 0)[1]}) rotate(26.565)`}>
+          {/* Subtle industrial vent lines on right-front wall */}
+          <g stroke="#6E686A" strokeWidth="1.2" strokeLinecap="round">
+            <line x1={iso(84.2, -40, 18)[0]} y1={iso(84.2, -40, 18)[1]} x2={iso(84.2, -40, 34)[0]} y2={iso(84.2, -40, 34)[1]} />
+            <line x1={iso(84.2, -34, 18)[0]} y1={iso(84.2, -34, 18)[1]} x2={iso(84.2, -34, 34)[0]} y2={iso(84.2, -34, 34)[1]} />
+            <line x1={iso(84.2, -28, 18)[0]} y1={iso(84.2, -28, 18)[1]} x2={iso(84.2, -28, 34)[0]} y2={iso(84.2, -28, 34)[1]} />
+          </g>
+        </g>
+
+        {/* ============================================================
+            LAYER 4: DESTINATION SMART BAY PAD (BAY B-04)
+            ============================================================ */}
+        <g id="binaraiq-layer-destination">
+          <IsoRoundedChassis
+            u0={52}
+            u1={94}
+            v0={8}
+            v1={40}
+            h0={0}
+            h1={11}
+            r={6}
+            topFill="#FFFFFF"
+            sideFill="url(#binaraiq-wall-slate)"
+            bevelColor="#243D88"
+            shadowOffset={3.5}
+          />
+
+          {/* Port socket receiving conduit */}
+          <IsoBox
+            u0={48}
+            u1={54}
+            v0={20}
+            v1={28}
+            h0={1}
+            h1={6}
+            topFill="#FFFFFF"
+            leftFill="#D7E0F1"
+            rightFill="#B6C6E2"
+            strokeWidth={1.1}
+          />
+
+          {/* Recessed target pad */}
+          <ellipse
+            cx={iso(74, 24, 11.4)[0]}
+            cy={iso(74, 24, 11.4)[1]}
+            rx="15"
+            ry="7.5"
+            fill="#E8EEF9"
+            stroke="#243D88"
+            strokeWidth="1.2"
+          />
+
+          {/* Active verification ring */}
+          <g className="binaraiq-dest-ring">
+            <ellipse
+              cx={iso(74, 24, 11.6)[0]}
+              cy={iso(74, 24, 11.6)[1]}
+              rx="18"
+              ry="9"
+              fill="rgba(36, 61, 136, 0.14)"
+              stroke="#243D88"
+              strokeWidth="1.6"
+            />
+          </g>
+
+          {/* Integrated Bay Label Pill */}
+          <g transform={`translate(${iso(74, 45, 0)[0] - 25}, ${iso(74, 45, 0)[1] + 4})`}>
+            <rect width="50" height="15" rx="4" fill="#2D282A" stroke="#1E1A1B" strokeWidth="0.9" />
             <text
-              x="0"
-              y="0"
-              fill="#243D88"
-              fontSize="9"
+              x="25"
+              y="10.3"
+              textAnchor="middle"
+              fill="#FFFFFF"
+              fontSize="7.8"
               fontWeight="800"
-              letterSpacing="0.08em"
+              letterSpacing="0.06em"
               fontFamily="var(--font-sans)"
             >
               BAY B-04
@@ -226,287 +570,161 @@ export default function BinaraIQSvg({ className = '' }) {
         </g>
 
         {/* ============================================================
-            LAYER 2: STATIC WAREHOUSE STORAGE RACK & STAGING CRATE
-            ============================================================ */}
-        <g id="binaraiq-layer-storage">
-          {/* Inbound staged pallet at back-left */}
-          <polygon
-            points={pts([
-              [-96, -48, 0.3],
-              [-70, -48, 0.3],
-              [-70, -22, 0.3],
-              [-96, -22, 0.3]
-            ])}
-            fill="#2D282A"
-            opacity="0.1"
-          />
-          <IsoBox
-            u0={-95}
-            u1={-71}
-            v0={-47}
-            v1={-23}
-            h0={0}
-            h1={4}
-            topFill="#4A4245"
-            leftFill="#2D282A"
-            rightFill="#1C1819"
-          />
-          <IsoBox
-            u0={-93}
-            u1={-73}
-            v0={-45}
-            v1={-25}
-            h0={4}
-            h1={18}
-            topFill="#F5F7FC"
-            leftFill="#D5DEF0"
-            rightFill="#B4C3E2"
-            stroke="#9EB0D4"
-            strokeWidth={0.6}
-          />
-
-          {/* 2-Tier Warehouse Storage Rack (Back-Right) */}
-          <g id="binaraiq-storage-rack">
-            {/* Floor shadow under rack */}
-            <polygon
-              points={pts([
-                [24, -60, 0.2],
-                [104, -60, 0.2],
-                [104, -20, 0.2],
-                [24, -20, 0.2]
-              ])}
-              fill="#2D282A"
-              opacity="0.08"
-            />
-
-            {/* Back uprights */}
-            <IsoBox u0={25} u1={29} v0={-59} v1={-55} h0={0} h1={48} topFill="#4A4245" leftFill="#2D282A" rightFill="#1C1819" />
-            <IsoBox u0={97} u1={101} v0={-59} v1={-55} h0={0} h1={48} topFill="#4A4245" leftFill="#2D282A" rightFill="#1C1819" />
-
-            {/* Lower shelf deck */}
-            <IsoBox u0={25} u1={101} v0={-59} v1={-22} h0={2} h1={4.5} topFill="#DCE4F4" leftFill="#2D282A" rightFill="#1C1819" />
-
-            {/* Lower tier containers */}
-            {rackBoxes.slice(0, 2).map((b, i) => (
-              <IsoBox
-                key={`rack-low-${i}`}
-                u0={b.u0}
-                u1={b.u1}
-                v0={b.v0}
-                v1={b.v1}
-                h0={b.h0}
-                h1={b.h1}
-                topFill={b.top}
-                leftFill={b.left}
-                rightFill={b.right}
-                stroke="#9FB0D4"
-                strokeWidth={0.6}
-              />
-            ))}
-
-            {/* Upper shelf deck */}
-            <IsoBox u0={25} u1={101} v0={-59} v1={-22} h0={24} h1={27} topFill="#DCE4F4" leftFill="#2D282A" rightFill="#1C1819" />
-
-            {/* Upper tier containers */}
-            {rackBoxes.slice(2, 4).map((b, i) => (
-              <IsoBox
-                key={`rack-high-${i}`}
-                u0={b.u0}
-                u1={b.u1}
-                v0={b.v0}
-                v1={b.v1}
-                h0={b.h0}
-                h1={b.h1}
-                topFill={b.top}
-                leftFill={b.left}
-                rightFill={b.right}
-                stroke="#9FB0D4"
-                strokeWidth={0.6}
-              />
-            ))}
-
-            {/* Front uprights */}
-            <IsoBox u0={25} u1={29} v0={-26} v1={-22} h0={0} h1={48} topFill="#4A4245" leftFill="#2D282A" rightFill="#1C1819" />
-            <IsoBox u0={61} u1={65} v0={-26} v1={-22} h0={0} h1={48} topFill="#4A4245" leftFill="#2D282A" rightFill="#1C1819" />
-            <IsoBox u0={97} u1={101} v0={-26} v1={-22} h0={0} h1={48} topFill="#4A4245" leftFill="#2D282A" rightFill="#1C1819" />
-
-            {/* Top frame rail */}
-            <IsoBox u0={25} u1={101} v0={-26} v1={-22} h0={46} h1={48} topFill="#3E373A" leftFill="#2D282A" rightFill="#1C1819" />
-          </g>
-        </g>
-
-        {/* ============================================================
-            LAYER 3: DESTINATION BAY PAD (BAY B-04)
-            ============================================================ */}
-        <g id="binaraiq-layer-destination">
-          {/* Destination pad base */}
-          <polygon
-            points={pts([
-              [48, 15, 0.3],
-              [80, 15, 0.3],
-              [80, 45, 0.3],
-              [48, 45, 0.3]
-            ])}
-            fill="#DCE5F7"
-            stroke="#243D88"
-            strokeWidth="1.2"
-            strokeDasharray="5 3"
-          />
-
-          {/* Expanding isometric target ring on verification */}
-          <g className="binaraiq-dest-ring">
-            <ellipse
-              cx={destCenter[0]}
-              cy={destCenter[1]}
-              rx="22"
-              ry="11"
-              fill="rgba(36, 61, 136, 0.14)"
-              stroke="#243D88"
-              strokeWidth="1.5"
-            />
-          </g>
-        </g>
-
-        {/* ============================================================
-            LAYER 4: CHECKPOINT PORTAL - BACK PILLAR & FLOOR STRIP
+            LAYER 5: UHF CHECKPOINT HUB - BASE PLINTH & BACK PILLAR
             ============================================================ */}
         <g id="binaraiq-layer-checkpoint-back">
-          {/* Floor reader pad across lane */}
+          {/* Sculpted rounded central checkpoint platform */}
+          <IsoRoundedChassis
+            u0={-32}
+            u1={12}
+            v0={2}
+            v1={46}
+            h0={0}
+            h1={12}
+            r={8}
+            topFill="#FFFFFF"
+            sideFill="url(#binaraiq-wall-slate)"
+            bevelColor="#243D88"
+            shadowOffset={4}
+          />
+
+          {/* Micro status array on central base front skirt (matching reference detail!) */}
+          <g stroke={OUTLINE} strokeWidth="0.8">
+            <rect
+              x={iso(-24, 46.2, 7.5)[0]}
+              y={iso(-24, 46.2, 7.5)[1]}
+              width="4"
+              height="4"
+              rx="0.8"
+              fill="#2D282A"
+              transform={`skewY(26.565)`}
+              style={{ transformOrigin: `${iso(-24, 46.2, 7.5)[0]}px ${iso(-24, 46.2, 7.5)[1]}px` }}
+            />
+          </g>
+          {/* Crisp isometric status squares along front-left skirt */}
+          {[-24, -18, -12, -6].map((uPos, idx) => (
+            <polygon
+              key={`skirt-led-${uPos}`}
+              className={idx === 1 ? 'binaraiq-led-crimson' : idx >= 2 ? 'binaraiq-led-blue' : undefined}
+              points={[
+                iso(uPos, 46.15, 4.5),
+                iso(uPos + 3.8, 46.15, 4.5),
+                iso(uPos + 3.8, 46.15, 8.2),
+                iso(uPos, 46.15, 8.2)
+              ].map((p) => p.join(',')).join(' ')}
+              fill={idx === 0 ? '#2D282A' : idx === 1 ? '#A21D21' : '#243D88'}
+              stroke={OUTLINE}
+              strokeWidth="0.7"
+            />
+          ))}
+
+          {/* Socket port blocks on central hub */}
+          <IsoBox u0={-35} u1={-30} v0={20} v1={28} h0={2} h1={7} topFill="#FFFFFF" leftFill="#D7E0F1" rightFill="#B6C6E2" strokeWidth={1.1} />
+          <IsoBox u0={10} u1={15} v0={20} v1={28} h0={2} h1={7} topFill="#FFFFFF" leftFill="#D7E0F1" rightFill="#B6C6E2" strokeWidth={1.1} />
+
+          {/* Recessed illuminated roller track across center hub */}
           <polygon
-            points={pts([
-              [-16, 12, 0.35],
-              [-8, 12, 0.35],
-              [-8, 48, 0.35],
-              [-16, 48, 0.35]
-            ])}
-            fill="#2D282A"
-            opacity="0.22"
+            points={[
+              iso(-30, 14, 12.2),
+              iso(10, 14, 12.2),
+              iso(10, 34, 12.2),
+              iso(-30, 34, 12.2)
+            ].map((p) => p.join(',')).join(' ')}
+            fill="#E8EEF9"
+            stroke="#9FB1D6"
+            strokeWidth="0.9"
           />
-          {/* Back gantry pillar (behind moving pallet) */}
-          <IsoBox
-            u0={-16}
-            u1={-7}
-            v0={5}
-            v1={13}
-            h0={0}
-            h1={52}
+
+          {/* Back cylindrical gantry pillar (behind moving pallet) */}
+          <IsoCylinder
+            u={-10}
+            v={8}
+            radius={4.8}
+            h0={12}
+            h1={48}
             topFill="#4A4245"
-            leftFill="#2D282A"
-            rightFill="#1C1819"
-          />
-          <IsoBox
-            u0={-18}
-            u1={-5}
-            v0={3}
-            v1={15}
-            h0={0}
-            h1={3}
-            topFill="#5C5356"
-            leftFill="#2D282A"
-            rightFill="#1C1819"
+            sideFill="url(#binaraiq-wall-navy)"
+            rimStroke="#243D88"
           />
         </g>
 
         {/* ============================================================
-            LAYER 5: MOVING TAGGED ASSET (HERO PALLET)
-            Starts at (-80, 30) and moves +144u along lane to (+64, 30)
+            LAYER 6: HERO MOVING TAGGED ASSET (PALLET + CARGO + TAG)
+            Starts at Receiving (-88, 24) and glides +162u to Bay B-04 (+74, 24)
             ============================================================ */}
         <g id="binaraiq-layer-moving-asset" className="binaraiq-moving-asset">
-          {/* Soft floor shadow */}
-          <polygon
-            points={pts([
-              [-93, 18, 0.4],
-              [-66, 18, 0.4],
-              [-66, 43, 0.4],
-              [-93, 43, 0.4]
-            ])}
-            fill="#2D282A"
-            opacity="0.16"
+          {/* Grounded dark cast shadow */}
+          <path
+            d={roundedIsoRectPath(-98, -76, 14, 34, 11.4, 3.5)}
+            fill="#1E1A1B"
+            opacity="0.22"
           />
 
-          {/* Pallet base */}
-          <IsoBox
-            u0={-92}
-            u1={-68}
-            v0={18}
-            v1={42}
-            h0={0.5}
-            h1={4.5}
-            topFill="#52484C"
-            leftFill="#2D282A"
-            rightFill="#1C1819"
-          />
-          {/* Pallet fork-slot details on left-front face */}
-          <polygon
-            points={pts([
-              [-88, 42.1, 1],
-              [-82, 42.1, 1],
-              [-82, 42.1, 3.2],
-              [-88, 42.1, 3.2]
-            ])}
-            fill="#141112"
-          />
-          <polygon
-            points={pts([
-              [-78, 42.1, 1],
-              [-72, 42.1, 1],
-              [-72, 42.1, 3.2],
-              [-78, 42.1, 3.2]
-            ])}
-            fill="#141112"
+          {/* Rounded composite pallet deck */}
+          <IsoRoundedChassis
+            u0={-97}
+            u1={-77}
+            v0={14}
+            v1={34}
+            h0={11.5}
+            h1={15}
+            r={2.5}
+            topFill="#463E41"
+            sideFill="url(#binaraiq-wall-navy)"
+            shadowOffset={0}
           />
 
-          {/* Main cargo container */}
-          <IsoBox
-            u0={-90}
-            u1={-70}
-            v0={20}
-            v1={40}
-            h0={4.5}
-            h1={22.5}
+          {/* Rounded-edge hero cargo crate */}
+          <IsoRoundedChassis
+            u0={-95}
+            u1={-79}
+            v0={16}
+            v1={32}
+            h0={15}
+            h1={31}
+            r={3.2}
             topFill="#FFFFFF"
-            leftFill="#EBF0FA"
-            rightFill="#C7D4EE"
-            stroke="#243D88"
-            strokeWidth={0.85}
+            sideFill="url(#binaraiq-wall-slate)"
+            bevelColor="#243D88"
+            shadowOffset={0}
           />
 
-          {/* Brand-blue top strapping band */}
+          {/* Crisp securing band across crate */}
           <polygon
-            points={pts([
-              [-82, 20, 22.6],
-              [-78, 20, 22.6],
-              [-78, 40, 22.6],
-              [-82, 40, 22.6]
-            ])}
+            points={[
+              iso(-88.5, 16, 31.1),
+              iso(-85.5, 16, 31.1),
+              iso(-85.5, 32, 31.1),
+              iso(-88.5, 32, 31.1)
+            ].map((p) => p.join(',')).join(' ')}
             fill="#243D88"
           />
           <polygon
-            points={pts([
-              [-82, 40.1, 4.6],
-              [-78, 40.1, 4.6],
-              [-78, 40.1, 22.5],
-              [-82, 40.1, 22.5]
-            ])}
+            points={[
+              iso(-88.5, 32.15, 15.2),
+              iso(-85.5, 32.15, 15.2),
+              iso(-85.5, 32.15, 31),
+              iso(-88.5, 32.15, 31)
+            ].map((p) => p.join(',')).join(' ')}
             fill="#243D88"
-            opacity="0.9"
           />
 
-          {/* Asset RFID / UHF Tag Plate on visible left-front face */}
+          {/* Tactile UHF Tag module mounted on visible front-left face */}
           <polygon
-            points={pts([
-              [-76, 40.15, 10],
-              [-70.5, 40.15, 10],
-              [-70.5, 40.15, 17.5],
-              [-76, 40.15, 17.5]
-            ])}
+            points={[
+              iso(-83.5, 32.2, 19.5),
+              iso(-79.8, 32.2, 19.5),
+              iso(-79.8, 32.2, 26),
+              iso(-83.5, 32.2, 26)
+            ].map((p) => p.join(',')).join(' ')}
             fill="#2D282A"
+            stroke={OUTLINE}
+            strokeWidth="0.8"
           />
-          {/* Crimson active beacon dot on tag */}
           <circle
-            cx={iso(-73.2, 40.2, 13.8)[0]}
-            cy={iso(-73.2, 40.2, 13.8)[1]}
-            r="2.1"
+            cx={iso(-81.6, 32.3, 22.8)[0]}
+            cy={iso(-81.6, 32.3, 22.8)[1]}
+            r="2"
             fill="#A21D21"
             stroke="#FFFFFF"
             strokeWidth="0.65"
@@ -514,353 +732,213 @@ export default function BinaraIQSvg({ className = '' }) {
         </g>
 
         {/* ============================================================
-            LAYER 6: CHECKPOINT SCAN BEAM, FRONT PILLAR & READER BRIDGE
+            LAYER 7: CHECKPOINT SCAN CURTAIN, FRONT PILLAR & UHF TURRET
             ============================================================ */}
         <g id="binaraiq-layer-checkpoint-front">
-          {/* Translucent Scan Curtain inside gantry throat */}
+          {/* Scan Curtain inside portal throat */}
           <g className="binaraiq-scan-beam">
             <polygon
-              points={pts([
-                [-11.5, 13, 0.5],
-                [-11.5, 47, 0.5],
-                [-11.5, 47, 50],
-                [-11.5, 13, 50]
-              ])}
-              fill="url(#binaraiq-beam-grad)"
+              points={[
+                iso(-10, 10, 12.5),
+                iso(-10, 38, 12.5),
+                iso(-10, 38, 46),
+                iso(-10, 10, 46)
+              ].map((p) => p.join(',')).join(' ')}
+              fill="url(#binaraiq-beam-curtain)"
             />
             <line
-              x1={iso(-11.5, 13, 50)[0]}
-              y1={iso(-11.5, 13, 50)[1]}
-              x2={iso(-11.5, 47, 50)[0]}
-              y2={iso(-11.5, 47, 50)[1]}
+              x1={iso(-10, 10, 46)[0]}
+              y1={iso(-10, 10, 46)[1]}
+              x2={iso(-10, 38, 46)[0]}
+              y2={iso(-10, 38, 46)[1]}
               stroke="#A21D21"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            <line
-              x1={iso(-11.5, 13, 0.5)[0]}
-              y1={iso(-11.5, 13, 0.5)[1]}
-              x2={iso(-11.5, 47, 0.5)[0]}
-              y2={iso(-11.5, 47, 0.5)[1]}
-              stroke="#A21D21"
-              strokeWidth="1.4"
-              strokeOpacity="0.65"
+              strokeWidth="1.8"
               strokeLinecap="round"
             />
           </g>
 
-          {/* Front gantry pillar (occludes moving asset as it passes through) */}
-          <IsoBox
-            u0={-16}
-            u1={-7}
-            v0={47}
-            v1={55}
-            h0={0}
-            h1={52}
+          {/* Front cylindrical gantry pillar (occludes moving pallet) */}
+          <IsoCylinder
+            u={-10}
+            v={40}
+            radius={4.8}
+            h0={12}
+            h1={48}
             topFill="#4A4245"
-            leftFill="#2D282A"
-            rightFill="#1C1819"
-          />
-          <IsoBox
-            u0={-18}
-            u1={-5}
-            v0={45}
-            v1={57}
-            h0={0}
-            h1={3}
-            topFill="#5C5356"
-            leftFill="#2D282A"
-            rightFill="#1C1819"
+            sideFill="url(#binaraiq-wall-navy)"
+            rimStroke="#243D88"
           />
 
-          {/* Overhead Gantry Arch Bridge */}
-          <IsoBox
-            u0={-17}
-            u1={-6}
-            v0={4}
-            v1={56}
-            h0={50}
-            h1={58}
-            topFill="#3E373A"
-            leftFill="#2D282A"
-            rightFill="#1C1819"
-          />
-          {/* Blue accent crown along gantry top */}
-          <IsoBox
+          {/* Sculpted Rounded Overhead Gantry Bridge */}
+          <IsoRoundedChassis
             u0={-16}
-            u1={-7}
-            v0={5}
-            v1={55}
-            h0={58}
-            h1={60}
-            topFill="#3A56AB"
-            leftFill="#243D88"
-            rightFill="#1B2E66"
+            u1={-4}
+            v0={4}
+            v1={44}
+            h0={45}
+            h1={53}
+            r={4.5}
+            topFill="#FFFFFF"
+            sideFill="url(#binaraiq-wall-slate)"
+            bevelColor="#243D88"
+            shadowOffset={0}
           />
 
-          {/* Mounted UHF Reader Unit */}
-          <IsoBox
-            u0={-18}
-            u1={-6}
-            v0={22}
-            v1={38}
-            h0={52}
+          {/* Central Cylindrical UHF Transceiver Turret (signature focal piece!) */}
+          <IsoCylinder
+            u={-10}
+            v={24}
+            radius={11}
+            h0={53}
             h1={63}
             topFill="#FFFFFF"
-            leftFill="#E5EBF7"
-            rightFill="#C5D2EC"
-            stroke="#243D88"
-            strokeWidth={0.8}
+            sideFill="url(#binaraiq-wall-slate)"
+            rimStroke="#243D88"
           />
 
-          {/* Reader status LEDs on left-front face */}
-          <circle
-            className="binaraiq-led-scan"
-            cx={iso(-12, 38.2, 57.5)[0]}
-            cy={iso(-12, 38.2, 57.5)[1]}
-            r="2.4"
-            fill="#A21D21"
+          {/* Secondary compact sensor mini-cylinders flanking turret */}
+          <IsoCylinder
+            u={-10}
+            v={11}
+            radius={3.4}
+            h0={53}
+            h1={59}
+            topFill="#243D88"
+            sideFill="url(#binaraiq-wall-blue)"
           />
-          <circle
-            className="binaraiq-led-verified"
-            cx={iso(-12, 38.2, 57.5)[0]}
-            cy={iso(-12, 38.2, 57.5)[1]}
-            r="2.4"
-            fill="#243D88"
+          <IsoCylinder
+            u={-10}
+            v={37}
+            radius={3.4}
+            h0={53}
+            h1={59}
+            topFill="#A21D21"
+            sideFill="#7B1417"
           />
 
-          {/* Compact Reader Callout Pill (positioned cleanly to top-left of gantry) */}
-          <g>
-            <polyline
-              points="132,62 146,62 154,84"
-              fill="none"
-              stroke="#94A7D1"
-              strokeWidth="1"
+          {/* Rising Vertical Projection Column (matches reference hologram beam!) */}
+          <g className="binaraiq-projection-column">
+            <rect
+              x={gateTurretCenter[0] - 15}
+              y="10"
+              width="30"
+              height={gateTurretCenter[1] - 10}
+              fill="url(#binaraiq-projection-grad)"
             />
-            <circle cx="154" cy="84" r="2" fill="#243D88" />
-            <g transform="translate(80, 53)">
-              <rect
-                x="0"
-                y="0"
-                width="52"
-                height="18"
-                rx="5"
-                fill="#2D282A"
-                stroke="#4A4245"
-                strokeWidth="0.8"
-              />
-              <text
-                x="26"
-                y="12"
-                textAnchor="middle"
-                fill="#FFFFFF"
-                fontSize="8.5"
-                fontWeight="700"
-                letterSpacing="0.06em"
-                fontFamily="var(--font-sans)"
-              >
-                UHF GATE
-              </text>
+            <line
+              x1={gateTurretCenter[0] - 15}
+              y1="10"
+              x2={gateTurretCenter[0] - 15}
+              y2={gateTurretCenter[1] - 2}
+              stroke="#243D88"
+              strokeWidth="1.2"
+              strokeDasharray="3 3"
+            />
+            <line
+              x1={gateTurretCenter[0] + 15}
+              y1="10"
+              x2={gateTurretCenter[0] + 15}
+              y2={gateTurretCenter[1] - 2}
+              stroke="#243D88"
+              strokeWidth="1.2"
+              strokeDasharray="3 3"
+            />
+
+            {/* Crisp RFID / UHF Wave Icon inside projection beam */}
+            <g transform={`translate(${gateTurretCenter[0]}, 31)`} fill="none" strokeLinecap="round">
+              <circle cx="0" cy="4" r="2.4" fill="#A21D21" />
+              <path d="M -5 0 A 7 7 0 0 1 5 0" stroke="#243D88" strokeWidth="1.6" />
+              <path d="M -9 -4 A 12 12 0 0 1 9 -4" stroke="#2D282A" strokeWidth="1.6" />
             </g>
           </g>
+
+          {/* Turret Top Core Indicator */}
+          <circle
+            cx={gateTurretCenter[0]}
+            cy={gateTurretCenter[1] - 5}
+            r="3.2"
+            fill="#243D88"
+            stroke={OUTLINE}
+            strokeWidth="1"
+          />
+          <circle
+            className="binaraiq-led-crimson"
+            cx={gateTurretCenter[0]}
+            cy={gateTurretCenter[1] - 5}
+            r="3.2"
+            fill="#A21D21"
+            stroke="#FFFFFF"
+            strokeWidth="0.9"
+          />
         </g>
 
         {/* ============================================================
-            LAYER 7: LOCATION MARKER PIN & TELEMETRY PATH
+            LAYER 8: LOCATION MARKER PIN & COMPACT HARDWARE STATUS PLAQUE
             ============================================================ */}
         <g id="binaraiq-layer-signals">
-          {/* Location Marker Pin above Bay B-04 */}
+          {/* Location Marker Pin hovering cleanly over Bay B-04 */}
           <g
             className="binaraiq-location-pin"
             transform={`translate(${pinAnchor[0]}, ${pinAnchor[1]})`}
           >
-            {/* Pin drop stem */}
-            <line x1="0" y1="0" x2="0" y2="9" stroke="#243D88" strokeWidth="1.5" strokeDasharray="2 2" opacity="0.65" />
-            {/* Soft white halo behind pin for crisp separation from rack */}
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#243D88" strokeWidth="1.5" strokeDasharray="2 2" opacity="0.65" />
             <path
               d="M 0 -2 C -7 -9, -10 -14, -10 -19 A 10 10 0 1 1 10 -19 C 10 -14, 7 -9, 0 -2 Z"
               fill="#FFFFFF"
               stroke="#FFFFFF"
               strokeWidth="3.5"
             />
-            {/* Dormant outline pin */}
             <path
               d="M 0 -2 C -7 -9, -10 -14, -10 -19 A 10 10 0 1 1 10 -19 C 10 -14, 7 -9, 0 -2 Z"
               fill="#FFFFFF"
-              stroke="#6E686A"
+              stroke={OUTLINE}
               strokeWidth="1.5"
             />
-            {/* Active Brand-Blue pin fill */}
             <path
               className="binaraiq-pin-active-fill"
               d="M 0 -2 C -7 -9, -10 -14, -10 -19 A 10 10 0 1 1 10 -19 C 10 -14, 7 -9, 0 -2 Z"
               fill="#243D88"
-              stroke="#1B2E66"
-              strokeWidth="1"
-            />
-            <circle cx="0" cy="-19" r="3.6" fill="#FFFFFF" />
-          </g>
-
-          {/* Dashed Telemetry Connector from UHF Reader to Asset Record Card */}
-          <path
-            d={telemetryPathD}
-            fill="none"
-            stroke="#CBD5E1"
-            strokeWidth="1.4"
-            strokeDasharray="4 3"
-          />
-          <path
-            className="binaraiq-telemetry-pulse"
-            d={telemetryPathD}
-            fill="none"
-            stroke="#A21D21"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-        </g>
-
-        {/* ============================================================
-            LAYER 8: ASSET RECORD UI CARD (RESOLVES TO BAY B-04)
-            ============================================================ */}
-        <g id="binaraiq-layer-record-ui" transform="translate(246, 14)">
-          {/* Card drop shadow */}
-          <rect x="2" y="3" width="156" height="64" rx="8" fill="url(#binaraiq-card-shadow)" />
-
-          {/* Card container */}
-          <rect
-            x="0"
-            y="0"
-            width="156"
-            height="64"
-            rx="8"
-            fill="#FFFFFF"
-            stroke="#D6DEEE"
-            strokeWidth="1.1"
-          />
-
-          {/* Card navy header */}
-          <path
-            d="M 0 8 A 8 8 0 0 1 8 0 L 148 0 A 8 8 0 0 1 156 8 L 156 20 L 0 20 Z"
-            fill="#2D282A"
-          />
-          <circle cx="11" cy="10" r="2.6" fill="#A21D21" />
-          <text
-            x="18"
-            y="13"
-            fill="#FFFFFF"
-            fontSize="8.5"
-            fontWeight="700"
-            letterSpacing="0.06em"
-            fontFamily="var(--font-sans)"
-          >
-            ASSET RECORD
-          </text>
-          <text
-            x="146"
-            y="13"
-            textAnchor="end"
-            fill="#B5B0B2"
-            fontSize="8"
-            fontWeight="600"
-            fontFamily="var(--font-mono)"
-          >
-            #402
-          </text>
-
-          {/* Pre-scan / Pending State */}
-          <g className="binaraiq-record-pending">
-            <text
-              x="12"
-              y="36"
-              fill="#6E686A"
-              fontSize="8.5"
-              fontWeight="600"
-              fontFamily="var(--font-sans)"
-            >
-              STATUS
-            </text>
-            <rect x="64" y="26" width="80" height="14" rx="4" fill="#F4F5F8" />
-            <text
-              x="104"
-              y="36"
-              textAnchor="middle"
-              fill="#6E686A"
-              fontSize="8"
-              fontWeight="700"
-              fontFamily="var(--font-sans)"
-            >
-              IN TRANSIT
-            </text>
-
-            <text
-              x="12"
-              y="54"
-              fill="#6E686A"
-              fontSize="8.5"
-              fontWeight="600"
-              fontFamily="var(--font-sans)"
-            >
-              ZONE
-            </text>
-            <rect x="64" y="45" width="52" height="6" rx="3" fill="#E5E9F2" />
-          </g>
-
-          {/* Resolved State (Visible after UHF scan) */}
-          <g className="binaraiq-record-resolved">
-            <text
-              x="12"
-              y="36"
-              fill="#6E686A"
-              fontSize="8.5"
-              fontWeight="600"
-              fontFamily="var(--font-sans)"
-            >
-              STATUS
-            </text>
-            <rect x="64" y="26" width="80" height="14" rx="4" fill="#E9EEF9" />
-            <circle cx="74" cy="33" r="4" fill="#243D88" />
-            <path
-              d="M 72.2 33 L 73.5 34.4 L 76 31.8"
-              fill="none"
-              stroke="#FFFFFF"
+              stroke="#182A5E"
               strokeWidth="1.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
             />
-            <text
-              x="82"
-              y="36"
-              fill="#243D88"
-              fontSize="8"
-              fontWeight="800"
-              fontFamily="var(--font-sans)"
-            >
-              TRACKED
-            </text>
+            <circle cx="0" cy="-19" r="3.5" fill="#FFFFFF" />
+          </g>
 
-            <text
-              x="12"
-              y="54"
-              fill="#6E686A"
-              fontSize="8.5"
-              fontWeight="600"
-              fontFamily="var(--font-sans)"
-            >
-              DEST
-            </text>
-            <rect x="64" y="43" width="80" height="15" rx="4" fill="#243D88" />
-            <text
-              x="104"
-              y="53.5"
-              textAnchor="middle"
-              fill="#FFFFFF"
-              fontSize="8.5"
-              fontWeight="800"
-              letterSpacing="0.04em"
-              fontFamily="var(--font-sans)"
-            >
-              BAY B-04
-            </text>
+          {/* Compact integrated hardware plaque docked cleanly to projection beam */}
+          <g transform="translate(262, 16)">
+            <line x1="-70" y1="16" x2="0" y2="16" stroke="#94A7D1" strokeWidth="1.1" strokeDasharray="3 3" />
+            <rect x="2" y="2.5" width="136" height="32" rx="7" fill="#1E1A1B" opacity="0.1" />
+            <rect x="0" y="0" width="136" height="32" rx="7" fill="#FFFFFF" stroke={OUTLINE} strokeWidth="1.3" />
+
+            {/* Pending state */}
+            <g className="binaraiq-record-pending">
+              <circle cx="13" cy="16" r="3.5" fill="#A21D21" />
+              <text x="23" y="14" fill="#6E686A" fontSize="7.2" fontWeight="700" letterSpacing="0.06em" fontFamily="var(--font-sans)">
+                UHF CHECKPOINT
+              </text>
+              <text x="23" y="24.5" fill="#2D282A" fontSize="8.6" fontWeight="800" fontFamily="var(--font-sans)">
+                SCANNING ASSET
+              </text>
+            </g>
+
+            {/* Resolved state */}
+            <g className="binaraiq-record-resolved">
+              <circle cx="13" cy="16" r="5" fill="#243D88" />
+              <path
+                d="M 10.6 16 L 12.3 17.7 L 15.5 14.3"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <text x="23" y="13.5" fill="#243D88" fontSize="7.2" fontWeight="800" letterSpacing="0.06em" fontFamily="var(--font-sans)">
+                TRACKED · LOCATED
+              </text>
+              <text x="23" y="24.5" fill="#2D282A" fontSize="9" fontWeight="800" fontFamily="var(--font-sans)">
+                BAY B-04 VERIFIED
+              </text>
+            </g>
           </g>
         </g>
       </svg>

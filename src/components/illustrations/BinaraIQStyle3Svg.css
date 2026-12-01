@@ -1,0 +1,96 @@
+/* Scoped styles for BinaraIQ™ Style 03 (Technical Isometric Schematic & Callout Pills) */
+
+.binaraiq-s3-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 250;
+  border-radius: 14px;
+  border: 1px solid #E5E1E2;
+  background: linear-gradient(155deg, #FFFFFF 0%, #F7F8FB 58%, #EEF1F8 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.binaraiq-s3-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Tagged pallet glides along foreground lane: Receiving (-88, 34) -> Gate (-16, 34) -> Bay B-04 (+60, 34)
+   du = +148 => dx = +148, dy = +74 */
+.binaraiq-s3-asset {
+  animation: binaraiq-s3-move 8.6s cubic-bezier(0.32, 0.05, 0.22, 1) infinite;
+}
+
+@keyframes binaraiq-s3-move {
+  0% { opacity: 0; transform: translate(0px, 0px); }
+  6% { opacity: 1; transform: translate(0px, 0px); }
+  30% { opacity: 1; transform: translate(70px, 35px); }
+  44% { opacity: 1; transform: translate(78px, 39px); }
+  68%, 88% { opacity: 1; transform: translate(148px, 74px); }
+  95%, 100% { opacity: 0; transform: translate(148px, 74px); }
+}
+
+/* Conical UHF Scan Fan from reader onto moving asset */
+.binaraiq-s3-fan {
+  opacity: 0;
+  animation: binaraiq-s3-fan-glow 8.6s ease-in-out infinite;
+}
+@keyframes binaraiq-s3-fan-glow {
+  0%, 27% { opacity: 0; }
+  33%, 45% { opacity: 0.95; }
+  52%, 100% { opacity: 0; }
+}
+
+/* 3D Dashed Target Volume inside Storage Rack (highlights on verification) */
+.binaraiq-s3-wireframe {
+  opacity: 0.35;
+  animation: binaraiq-s3-wire-pulse 8.6s ease-in-out infinite;
+}
+@keyframes binaraiq-s3-wire-pulse {
+  0%, 44% { opacity: 0.32; }
+  52%, 88% { opacity: 1; }
+  95%, 100% { opacity: 0.32; }
+}
+
+/* Pill 1 Status Dot (Crimson during scan -> Blue idle/ok) */
+.binaraiq-s3-dot-scan {
+  opacity: 0;
+  animation: binaraiq-s3-scan-dot 8.6s ease-in-out infinite;
+}
+@keyframes binaraiq-s3-scan-dot {
+  0%, 27% { opacity: 0; }
+  32%, 48% { opacity: 1; }
+  54%, 100% { opacity: 0; }
+}
+
+/* Pill 2 Content Swap (Scanning -> Bay B-04 Verified) */
+.binaraiq-s3-pill-pending {
+  animation: binaraiq-s3-p-out 8.6s ease-in-out infinite;
+}
+@keyframes binaraiq-s3-p-out {
+  0%, 46% { opacity: 1; }
+  50%, 92% { opacity: 0; }
+  96%, 100% { opacity: 1; }
+}
+
+.binaraiq-s3-pill-ok {
+  opacity: 0;
+  animation: binaraiq-s3-p-in 8.6s ease-in-out infinite;
+}
+@keyframes binaraiq-s3-p-in {
+  0%, 49% { opacity: 0; }
+  53%, 89% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .binaraiq-s3-svg * { animation: none !important; }
+  .binaraiq-s3-svg .binaraiq-s3-asset { opacity: 1; transform: translate(148px, 74px); }
+  .binaraiq-s3-svg .binaraiq-s3-fan,
+  .binaraiq-s3-svg .binaraiq-s3-dot-scan,
+  .binaraiq-s3-svg .binaraiq-s3-pill-pending { opacity: 0; }
+  .binaraiq-s3-svg .binaraiq-s3-wireframe,
+  .binaraiq-s3-svg .binaraiq-s3-pill-ok { opacity: 1; }
+}

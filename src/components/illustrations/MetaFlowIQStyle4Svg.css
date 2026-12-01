@@ -1,0 +1,98 @@
+/* Scoped styles for MetaFlowIQ™ Style 04 (Industrial Blueprint Line-Art & Spec Leaders) */
+
+.metaflow-s4-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 250;
+  border-radius: 14px;
+  border: 1px solid #E5E1E2;
+  background: #FAFBFD;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.metaflow-s4-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Stage 1: Packet cubes travel from 3 source cartridges along rails into Processor */
+.metaflow-s4-pkt-a {
+  opacity: 0;
+  animation: metaflow-s4-in-a 8.8s linear infinite;
+}
+.metaflow-s4-pkt-b {
+  opacity: 0;
+  animation: metaflow-s4-in-b 8.8s linear infinite;
+}
+.metaflow-s4-pkt-c {
+  opacity: 0;
+  animation: metaflow-s4-in-c 8.8s linear infinite;
+}
+
+@keyframes metaflow-s4-in-a {
+  0%, 3% { opacity: 0; transform: translate(0px, 0px); }
+  8% { opacity: 1; transform: translate(0px, 0px); }
+  30% { opacity: 1; transform: translate(22px, -11px); }
+  34%, 100% { opacity: 0; transform: translate(26px, -13px); }
+}
+@keyframes metaflow-s4-in-b {
+  0%, 6% { opacity: 0; transform: translate(0px, 0px); }
+  11% { opacity: 1; transform: translate(0px, 0px); }
+  32% { opacity: 1; transform: translate(22px, -11px); }
+  36%, 100% { opacity: 0; transform: translate(26px, -13px); }
+}
+@keyframes metaflow-s4-in-c {
+  0%, 9% { opacity: 0; transform: translate(0px, 0px); }
+  14% { opacity: 1; transform: translate(0px, 0px); }
+  34% { opacity: 1; transform: translate(22px, -11px); }
+  38%, 100% { opacity: 0; transform: translate(26px, -13px); }
+}
+
+/* Stage 2: Metadata Sync Indicator */
+.metaflow-s4-sync {
+  opacity: 0.25;
+  animation: metaflow-s4-sync-c 8.8s ease-in-out infinite;
+}
+@keyframes metaflow-s4-sync-c {
+  0%, 28% { opacity: 0.25; }
+  35%, 54% { opacity: 1; }
+  60%, 100% { opacity: 0.25; }
+}
+
+/* Stage 3: Ordered output stream -> Target Vault active slice */
+.metaflow-s4-out-1 {
+  opacity: 0;
+  animation: metaflow-s4-out-m 8.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.metaflow-s4-out-2 {
+  opacity: 0;
+  animation: metaflow-s4-out-m 8.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s infinite;
+}
+@keyframes metaflow-s4-out-m {
+  0%, 49% { opacity: 0; transform: translate(0px, 0px); }
+  54% { opacity: 1; transform: translate(2px, -1px); }
+  74% { opacity: 1; transform: translate(28px, -14px); }
+  79%, 100% { opacity: 0; transform: translate(30px, -15px); }
+}
+
+.metaflow-s4-target-active {
+  opacity: 0.25;
+  animation: metaflow-s4-target-c 8.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes metaflow-s4-target-c {
+  0%, 54% { opacity: 0.22; }
+  62%, 89% { opacity: 1; }
+  95%, 100% { opacity: 0.22; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metaflow-s4-svg * { animation: none !important; }
+  .metaflow-s4-svg .metaflow-s4-pkt-a,
+  .metaflow-s4-svg .metaflow-s4-pkt-b,
+  .metaflow-s4-svg .metaflow-s4-pkt-c { opacity: 0; }
+  .metaflow-s4-svg .metaflow-s4-out-1 { opacity: 1; transform: translate(8px, -4px); }
+  .metaflow-s4-svg .metaflow-s4-out-2 { opacity: 1; transform: translate(20px, -10px); }
+  .metaflow-s4-svg .metaflow-s4-target-active { opacity: 1; }
+}

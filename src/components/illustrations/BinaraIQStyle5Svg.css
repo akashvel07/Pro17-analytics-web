@@ -1,0 +1,60 @@
+/* Scoped styles for BinaraIQ™ Style 05 (Dark CAD Wireframe & Luminous Accent) */
+
+.binaraiq-s5-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 250;
+  border-radius: 14px;
+  border: 1px solid #353032;
+  background: radial-gradient(circle at 50% 42%, #242022 0%, #1B1819 72%, #151314 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.binaraiq-s5-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Tagged wireframe asset travels along dark skid: -86 -> +44 along +u (du=+130 => dx=+130, dy=+65) */
+.binaraiq-s5-asset {
+  animation: binaraiq-s5-move 8.6s cubic-bezier(0.32, 0.05, 0.22, 1) infinite;
+}
+@keyframes binaraiq-s5-move {
+  0% { opacity: 0; transform: translate(0px, 0px); }
+  6% { opacity: 1; transform: translate(0px, 0px); }
+  30% { opacity: 1; transform: translate(58px, 29px); }
+  45% { opacity: 1; transform: translate(66px, 33px); }
+  68%, 88% { opacity: 1; transform: translate(124px, 62px); }
+  95%, 100% { opacity: 0; transform: translate(124px, 62px); }
+}
+
+/* Crimson scan reticle inside UHF arch */
+.binaraiq-s5-scan {
+  opacity: 0;
+  animation: binaraiq-s5-scan-c 8.6s ease-in-out infinite;
+}
+@keyframes binaraiq-s5-scan-c {
+  0%, 28% { opacity: 0; }
+  33%, 47% { opacity: 1; }
+  52%, 100% { opacity: 0; }
+}
+
+/* Luminous Blue Target Bay Frame + Leader */
+.binaraiq-s5-bay-glow {
+  opacity: 0.45;
+  animation: binaraiq-s5-bay 8.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes binaraiq-s5-bay {
+  0%, 46% { opacity: 0.42; }
+  54%, 89% { opacity: 1; }
+  95%, 100% { opacity: 0.42; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .binaraiq-s5-svg * { animation: none !important; }
+  .binaraiq-s5-svg .binaraiq-s5-asset { opacity: 1; transform: translate(124px, 62px); }
+  .binaraiq-s5-svg .binaraiq-s5-scan { opacity: 0; }
+  .binaraiq-s5-svg .binaraiq-s5-bay-glow { opacity: 1; }
+}

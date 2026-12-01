@@ -1,0 +1,129 @@
+/* Scoped styles for MetaFlowIQ™ Style 03 (Technical Isometric Schematic & Callout Pills) */
+
+.metaflow-s3-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 250;
+  border-radius: 14px;
+  border: 1px solid #E5E1E2;
+  background: linear-gradient(155deg, #FFFFFF 0%, #F7F8FB 58%, #EEF1F8 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.metaflow-s3-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Stage 1: Feeder packets glide along exact isometric rails */
+.metaflow-s3-pkt-a {
+  opacity: 0;
+  animation: metaflow-s3-move-a 8.8s linear infinite;
+}
+@keyframes metaflow-s3-move-a {
+  0%, 3% { opacity: 0; transform: translate(0px, 0px); }
+  7% { opacity: 1; transform: translate(0px, 0px); }
+  16% { opacity: 1; transform: translate(26px, 13px); }
+  23% { opacity: 1; transform: translate(-2px, 27px); }
+  31% { opacity: 1; transform: translate(20px, 38px); }
+  35%, 100% { opacity: 0; transform: translate(22px, 39px); }
+}
+
+.metaflow-s3-pkt-b {
+  opacity: 0;
+  animation: metaflow-s3-move-b 8.8s cubic-bezier(0.32, 0.05, 0.22, 1) infinite;
+}
+@keyframes metaflow-s3-move-b {
+  0%, 6% { opacity: 0; transform: translate(0px, 0px); }
+  11% { opacity: 1; transform: translate(0px, 0px); }
+  31% { opacity: 1; transform: translate(48px, 24px); }
+  35%, 100% { opacity: 0; transform: translate(50px, 25px); }
+}
+
+.metaflow-s3-pkt-c {
+  opacity: 0;
+  animation: metaflow-s3-move-c 8.8s linear infinite;
+}
+@keyframes metaflow-s3-move-c {
+  0%, 9% { opacity: 0; transform: translate(0px, 0px); }
+  13% { opacity: 1; transform: translate(0px, 0px); }
+  20% { opacity: 1; transform: translate(26px, 13px); }
+  27% { opacity: 1; transform: translate(54px, -1px); }
+  34% { opacity: 1; transform: translate(76px, 10px); }
+  38%, 100% { opacity: 0; transform: translate(78px, 11px); }
+}
+
+/* Stage 2: Conical metadata routing fan + hub activation */
+.metaflow-s3-fan {
+  opacity: 0;
+  animation: metaflow-s3-fan-glow 8.8s ease-in-out infinite;
+}
+@keyframes metaflow-s3-fan-glow {
+  0%, 28% { opacity: 0; }
+  35%, 54% { opacity: 0.92; }
+  60%, 100% { opacity: 0; }
+}
+
+.metaflow-s3-wireframe {
+  opacity: 0.35;
+  animation: metaflow-s3-wire 8.8s ease-in-out infinite;
+}
+@keyframes metaflow-s3-wire {
+  0%, 54% { opacity: 0.35; }
+  62%, 88% { opacity: 1; }
+  94%, 100% { opacity: 0.35; }
+}
+
+/* Stage 3: Ordered output packets -> Target */
+.metaflow-s3-out-1 {
+  opacity: 0;
+  animation: metaflow-s3-out 8.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.metaflow-s3-out-2 {
+  opacity: 0;
+  animation: metaflow-s3-out 8.8s cubic-bezier(0.22, 1, 0.36, 1) 0.42s infinite;
+}
+.metaflow-s3-out-3 {
+  opacity: 0;
+  animation: metaflow-s3-out 8.8s cubic-bezier(0.22, 1, 0.36, 1) 0.84s infinite;
+}
+@keyframes metaflow-s3-out {
+  0%, 49% { opacity: 0; transform: translate(0px, 0px); }
+  54% { opacity: 1; transform: translate(4px, 2px); }
+  75% { opacity: 1; transform: translate(34px, 17px); }
+  81%, 100% { opacity: 0; transform: translate(36px, 18px); }
+}
+
+/* Non-overlapping Callout Pill swap */
+.metaflow-s3-pill-sync {
+  opacity: 0;
+  animation: metaflow-s3-sync 8.8s ease-in-out infinite;
+}
+@keyframes metaflow-s3-sync {
+  0%, 28% { opacity: 0; }
+  32%, 53% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+.metaflow-s3-pill-auto {
+  opacity: 1;
+  animation: metaflow-s3-auto 8.8s ease-in-out infinite;
+}
+@keyframes metaflow-s3-auto {
+  0%, 27% { opacity: 1; }
+  30%, 56% { opacity: 0; }
+  60%, 100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metaflow-s3-svg * { animation: none !important; }
+  .metaflow-s3-svg .metaflow-s3-fan,
+  .metaflow-s3-svg .metaflow-s3-pill-sync { opacity: 0; }
+  .metaflow-s3-svg .metaflow-s3-wireframe,
+  .metaflow-s3-svg .metaflow-s3-pill-auto { opacity: 1; }
+  .metaflow-s3-svg .metaflow-s3-out-1 { opacity: 1; transform: translate(8px, 4px); }
+  .metaflow-s3-svg .metaflow-s3-out-2 { opacity: 1; transform: translate(18px, 9px); }
+  .metaflow-s3-svg .metaflow-s3-out-3 { opacity: 1; transform: translate(28px, 14px); }
+}

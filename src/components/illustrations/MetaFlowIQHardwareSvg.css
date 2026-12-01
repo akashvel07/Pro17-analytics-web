@@ -1,0 +1,159 @@
+/* Scoped styles for MetaFlowIQ™ Style 2 (Rounded Hardware Pipeline) */
+
+.metaflow-hw-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 250;
+  border-radius: 14px;
+  border: 1px solid #E5E1E2;
+  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F4F6FA 70%, #ECEFF5 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.metaflow-hw-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Stage 1 (0% - 34%): Raw pulses along 3 distinct source conduits -> Hub */
+.metaflow-hw-in-a {
+  stroke-dasharray: 12 90;
+  stroke-dashoffset: 12;
+  opacity: 0;
+  animation: metaflow-hw-in 8.8s cubic-bezier(0.32, 0.05, 0.22, 1) infinite;
+}
+.metaflow-hw-in-b {
+  stroke-dasharray: 12 90;
+  stroke-dashoffset: 12;
+  opacity: 0;
+  animation: metaflow-hw-in 8.8s cubic-bezier(0.32, 0.05, 0.22, 1) 0.25s infinite;
+}
+.metaflow-hw-in-c {
+  stroke-dasharray: 12 90;
+  stroke-dashoffset: 12;
+  opacity: 0;
+  animation: metaflow-hw-in 8.8s cubic-bezier(0.32, 0.05, 0.22, 1) 0.5s infinite;
+}
+
+@keyframes metaflow-hw-in {
+  0%, 3% { opacity: 0; stroke-dashoffset: 12; }
+  9% { opacity: 1; stroke-dashoffset: 12; }
+  30% { opacity: 1; stroke-dashoffset: -75; }
+  36%, 100% { opacity: 0; stroke-dashoffset: -75; }
+}
+
+/* Stage 2 (28% - 56%): Sequential metadata cylinder activation + vertical projection */
+.metaflow-hw-slot-1 {
+  opacity: 0.45;
+  animation: metaflow-hw-s1 8.8s ease-in-out infinite;
+}
+.metaflow-hw-slot-2 {
+  opacity: 0.45;
+  animation: metaflow-hw-s2 8.8s ease-in-out infinite;
+}
+.metaflow-hw-slot-3 {
+  opacity: 0.45;
+  animation: metaflow-hw-s3 8.8s ease-in-out infinite;
+}
+
+@keyframes metaflow-hw-s1 {
+  0%, 27% { opacity: 0.45; }
+  33%, 84% { opacity: 1; }
+  92%, 100% { opacity: 0.45; }
+}
+@keyframes metaflow-hw-s2 {
+  0%, 34% { opacity: 0.45; }
+  40%, 84% { opacity: 1; }
+  92%, 100% { opacity: 0.45; }
+}
+@keyframes metaflow-hw-s3 {
+  0%, 41% { opacity: 0.45; }
+  47%, 84% { opacity: 1; }
+  92%, 100% { opacity: 0.45; }
+}
+
+.metaflow-hw-sync-led {
+  opacity: 0.35;
+  animation: metaflow-hw-crimson 8.8s ease-in-out infinite;
+}
+@keyframes metaflow-hw-crimson {
+  0%, 28% { opacity: 0.35; }
+  36%, 52% { opacity: 1; }
+  58%, 100% { opacity: 0.35; }
+}
+
+.metaflow-hw-beam {
+  opacity: 0.4;
+  animation: metaflow-hw-beam-glow 8.8s ease-in-out infinite;
+}
+@keyframes metaflow-hw-beam-glow {
+  0%, 28% { opacity: 0.4; }
+  38%, 85% { opacity: 0.95; }
+  93%, 100% { opacity: 0.4; }
+}
+
+/* Stage 3 (50% - 86%): Ordered stream exits Hub -> Target vault */
+.metaflow-hw-out-1 {
+  opacity: 0;
+  animation: metaflow-hw-out-pkt 8.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.metaflow-hw-out-2 {
+  opacity: 0;
+  animation: metaflow-hw-out-pkt 8.8s cubic-bezier(0.22, 1, 0.36, 1) 0.42s infinite;
+}
+.metaflow-hw-out-3 {
+  opacity: 0;
+  animation: metaflow-hw-out-pkt 8.8s cubic-bezier(0.22, 1, 0.36, 1) 0.84s infinite;
+}
+
+@keyframes metaflow-hw-out-pkt {
+  0%, 49% { opacity: 0; transform: translate(0px, 0px); }
+  54% { opacity: 1; transform: translate(4px, 2px); }
+  75% { opacity: 1; transform: translate(32px, 16px); }
+  81%, 100% { opacity: 0; transform: translate(34px, 17px); }
+}
+
+/* Plaque stage label transitions */
+.metaflow-hw-stage-1 {
+  animation: metaflow-hw-p1 8.8s ease-in-out infinite;
+}
+.metaflow-hw-stage-2 {
+  opacity: 0;
+  animation: metaflow-hw-p2 8.8s ease-in-out infinite;
+}
+.metaflow-hw-stage-3 {
+  opacity: 0;
+  animation: metaflow-hw-p3 8.8s ease-in-out infinite;
+}
+
+@keyframes metaflow-hw-p1 {
+  0%, 28% { opacity: 1; }
+  33%, 93% { opacity: 0; }
+  97%, 100% { opacity: 1; }
+}
+@keyframes metaflow-hw-p2 {
+  0%, 28% { opacity: 0; }
+  33%, 52% { opacity: 1; }
+  57%, 100% { opacity: 0; }
+}
+@keyframes metaflow-hw-p3 {
+  0%, 52% { opacity: 0; }
+  57%, 91% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metaflow-hw-svg * { animation: none !important; }
+  .metaflow-hw-svg .metaflow-hw-slot-1,
+  .metaflow-hw-svg .metaflow-hw-slot-2,
+  .metaflow-hw-svg .metaflow-hw-slot-3,
+  .metaflow-hw-svg .metaflow-hw-beam,
+  .metaflow-hw-svg .metaflow-hw-stage-3 { opacity: 1; }
+  .metaflow-hw-svg .metaflow-hw-stage-1,
+  .metaflow-hw-svg .metaflow-hw-stage-2 { opacity: 0; }
+  .metaflow-hw-svg .metaflow-hw-out-1 { opacity: 1; transform: translate(8px, 4px); }
+  .metaflow-hw-svg .metaflow-hw-out-2 { opacity: 1; transform: translate(18px, 9px); }
+  .metaflow-hw-svg .metaflow-hw-out-3 { opacity: 1; transform: translate(28px, 14px); }
+}

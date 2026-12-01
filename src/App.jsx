@@ -10,10 +10,11 @@ import CapabilitiesPage from './pages/CapabilitiesPage';
 import ProductsPage from './pages/ProductsPage';
 import IndustriesPage from './pages/IndustriesPage';
 import ContactPage from './pages/ContactPage';
+import AnimationsPage from './pages/AnimationsPage';
 import LegalPage from './pages/LegalPage';
 import CookieNotice from './components/CookieNotice';
 
-const VALID_ROUTES = ['home', 'about', 'capabilities', 'products', 'industries', 'contact', 'privacy-policy', 'cookie-policy'];
+const VALID_ROUTES = ['home', 'about', 'capabilities', 'products', 'industries', 'contact', 'animations', 'privacy-policy', 'cookie-policy'];
 
 export default function App() {
   // Sync state with browser location/hash for seamless routing & back/forward buttons
@@ -152,6 +153,9 @@ export default function App() {
         )}
         {currentRoute === 'contact' && (
           <ContactPage onNavigate={navigateTo} />
+        )}
+        {currentRoute === 'animations' && (
+          <AnimationsPage />
         )}
         {(currentRoute === 'privacy-policy' || currentRoute === 'cookie-policy') && (
           <LegalPage type={currentRoute} onNavigate={navigateTo} />

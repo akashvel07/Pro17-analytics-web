@@ -1,0 +1,72 @@
+/* Scoped styles for ProNexaIQ™ Style 05 (Dark CAD Wireframe & Luminous Accent) */
+
+.pronexa-s5-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 250;
+  border-radius: 14px;
+  border: 1px solid #353032;
+  background: radial-gradient(circle at 50% 42%, #242022 0%, #1B1819 72%, #151314 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.pronexa-s5-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Data pulse dots rising along source columns */
+.pronexa-s5-pulse-a {
+  animation: pronexa-s5-rise 9s ease-in-out infinite;
+}
+.pronexa-s5-pulse-c {
+  animation: pronexa-s5-rise 9s ease-in-out -3s infinite;
+}
+@keyframes pronexa-s5-rise {
+  0%, 100% { transform: translateY(0px); opacity: 0.7; }
+  50% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* Anomaly / Lineage trace swap (Blue Verified <-> Crimson Drift) */
+.pronexa-s5-alert {
+  opacity: 0;
+  animation: pronexa-s5-al 9s ease-in-out infinite;
+}
+@keyframes pronexa-s5-al {
+  0%, 19% { opacity: 0; }
+  23%, 56% { opacity: 1; }
+  60%, 100% { opacity: 0; }
+}
+
+.pronexa-s5-ok {
+  opacity: 1;
+  animation: pronexa-s5-ok-c 9s ease-in-out infinite;
+}
+@keyframes pronexa-s5-ok-c {
+  0%, 18% { opacity: 1; }
+  22%, 59% { opacity: 0; }
+  63%, 100% { opacity: 1; }
+}
+
+/* Upstream trace beam along Cloud column */
+.pronexa-s5-trace-line {
+  stroke-dasharray: 16 90;
+  stroke-dashoffset: -75;
+  opacity: 0;
+  animation: pronexa-s5-trace 9s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+@keyframes pronexa-s5-trace {
+  0%, 31% { opacity: 0; stroke-dashoffset: -75; }
+  35% { opacity: 1; stroke-dashoffset: -75; }
+  53% { opacity: 1; stroke-dashoffset: 16; }
+  57%, 100% { opacity: 0; stroke-dashoffset: 16; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pronexa-s5-svg * { animation: none !important; }
+  .pronexa-s5-svg .pronexa-s5-alert,
+  .pronexa-s5-svg .pronexa-s5-trace-line { opacity: 0; }
+  .pronexa-s5-svg .pronexa-s5-ok { opacity: 1; }
+}

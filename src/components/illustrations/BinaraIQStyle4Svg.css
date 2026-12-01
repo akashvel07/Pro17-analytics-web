@@ -1,0 +1,60 @@
+/* Scoped styles for BinaraIQ™ Style 04 (Industrial Blueprint Line-Art & Spec Leaders) */
+
+.binaraiq-s4-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 250;
+  border-radius: 14px;
+  border: 1px solid #E5E1E2;
+  background: #FAFBFD;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.binaraiq-s4-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Tagged asset glides smoothly along conveyor into UHF Gate -> Storage Bay */
+.binaraiq-s4-asset {
+  animation: binaraiq-s4-move 8.6s cubic-bezier(0.32, 0.05, 0.22, 1) infinite;
+}
+
+@keyframes binaraiq-s4-move {
+  0% { opacity: 0; transform: translate(0px, 0px); }
+  7% { opacity: 1; transform: translate(0px, 0px); }
+  34% { opacity: 1; transform: translate(60px, -30px); }
+  50% { opacity: 1; transform: translate(66px, -33px); }
+  62%, 100% { opacity: 0; transform: translate(78px, -39px); }
+}
+
+/* Top aperture dial slow pulse during scan */
+.binaraiq-s4-scan-active {
+  opacity: 0;
+  animation: binaraiq-s4-scan 8.6s ease-in-out infinite;
+}
+@keyframes binaraiq-s4-scan {
+  0%, 30% { opacity: 0; }
+  36%, 54% { opacity: 1; }
+  60%, 100% { opacity: 0; }
+}
+
+/* Translucent Brand-Blue Highlighted Bay Slice (Bay B-04) + Leader */
+.binaraiq-s4-bay-active {
+  opacity: 0.42;
+  animation: binaraiq-s4-bay-glow 8.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes binaraiq-s4-bay-glow {
+  0%, 46% { opacity: 0.38; }
+  55%, 88% { opacity: 1; }
+  95%, 100% { opacity: 0.38; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .binaraiq-s4-svg * { animation: none !important; }
+  .binaraiq-s4-svg .binaraiq-s4-asset { opacity: 1; transform: translate(32px, -16px); }
+  .binaraiq-s4-svg .binaraiq-s4-scan-active { opacity: 0; }
+  .binaraiq-s4-svg .binaraiq-s4-bay-active { opacity: 1; }
+}

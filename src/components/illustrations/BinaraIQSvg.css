@@ -7,7 +7,7 @@
   margin-bottom: 1.5rem;
   border-radius: 14px;
   border: 1px solid #E5E1E2;
-  background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #F4F6FA 68%, #ECEFF5 100%);
+  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F4F6FA 70%, #ECEFF5 100%);
   overflow: hidden;
   isolation: isolate;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -29,10 +29,12 @@
   height: 100%;
 }
 
-/* 1. Hero Pallet Movement: Receiving (-80, 30) -> Checkpoint (-12, 30) -> Bay B-04 (+64, 30)
-   Iso delta: u +144 => dx = +144, dy = +72 */
+/* 1. Hero Pallet Journey: Receiving Pad (-94, 42) -> UHF Gate (-14, 2) -> Bay B-04 (+74, 42)
+   Wait: let's match exact straight lane vector!
+   Lane runs along +u at v = 24 from u = -88 (Receiving Pad) -> u = -12 (UHF Gate) -> u = +74 (Bay B-04)
+   du = +162, dv = 0 => dx = +162, dy = +81 */
 .binaraiq-moving-asset {
-  animation: binaraiq-pallet-journey 8.4s cubic-bezier(0.32, 0.05, 0.22, 1) infinite;
+  animation: binaraiq-pallet-journey 8.6s cubic-bezier(0.32, 0.05, 0.22, 1) infinite;
   will-change: transform, opacity;
 }
 
@@ -47,23 +49,23 @@
   }
   30% {
     opacity: 1;
-    transform: translate(66px, 33px);
+    transform: translate(74px, 37px);
   }
   44% {
     opacity: 1;
-    transform: translate(74px, 37px);
+    transform: translate(82px, 41px);
   }
   68% {
     opacity: 1;
-    transform: translate(144px, 72px);
+    transform: translate(162px, 81px);
   }
   88% {
     opacity: 1;
-    transform: translate(144px, 72px);
+    transform: translate(162px, 81px);
   }
   95% {
     opacity: 0;
-    transform: translate(144px, 72px);
+    transform: translate(162px, 81px);
   }
   100% {
     opacity: 0;
@@ -71,10 +73,10 @@
   }
 }
 
-/* 2. Checkpoint UHF Scan Curtain */
+/* 2. Checkpoint Scan Beam & Vertical UHF Projection Column */
 .binaraiq-scan-beam {
   opacity: 0;
-  animation: binaraiq-scan-beam-pulse 8.4s ease-in-out infinite;
+  animation: binaraiq-scan-beam-pulse 8.6s ease-in-out infinite;
 }
 
 @keyframes binaraiq-scan-beam-pulse {
@@ -82,84 +84,92 @@
     opacity: 0;
   }
   33% {
-    opacity: 0.92;
+    opacity: 0.95;
   }
-  44% {
-    opacity: 0.85;
-  }
-  51%, 100% {
-    opacity: 0;
-  }
-}
-
-/* 3. Reader LED Signal (Crimson scan -> Blue verified) */
-.binaraiq-led-scan {
-  opacity: 0.35;
-  animation: binaraiq-led-crimson 8.4s ease-in-out infinite;
-}
-
-@keyframes binaraiq-led-crimson {
-  0%, 26% {
-    opacity: 0.35;
-  }
-  32%, 46% {
-    opacity: 1;
+  45% {
+    opacity: 0.88;
   }
   52%, 100% {
-    opacity: 0.25;
-  }
-}
-
-.binaraiq-led-verified {
-  opacity: 0;
-  animation: binaraiq-led-blue 8.4s ease-in-out infinite;
-}
-
-@keyframes binaraiq-led-blue {
-  0%, 46% {
     opacity: 0;
   }
-  52%, 88% {
+}
+
+.binaraiq-projection-column {
+  opacity: 0.35;
+  animation: binaraiq-projection-glow 8.6s ease-in-out infinite;
+}
+
+@keyframes binaraiq-projection-glow {
+  0%, 27% {
+    opacity: 0.32;
+  }
+  34%, 52% {
     opacity: 1;
   }
+  60%, 88% {
+    opacity: 0.72;
+  }
   95%, 100% {
-    opacity: 0;
+    opacity: 0.32;
   }
 }
 
-/* 4. Telemetry Signal Traveling from UHF Reader to Asset Record */
-.binaraiq-telemetry-pulse {
+/* 3. Front Skirt LEDs & Turret Signal */
+.binaraiq-led-crimson {
+  opacity: 0.35;
+  animation: binaraiq-led-scan-blink 8.6s ease-in-out infinite;
+}
+
+@keyframes binaraiq-led-scan-blink {
+  0%, 26% { opacity: 0.35; }
+  32%, 47% { opacity: 1; }
+  53%, 100% { opacity: 0.25; }
+}
+
+.binaraiq-led-blue {
+  opacity: 0.25;
+  animation: binaraiq-led-lock-on 8.6s ease-in-out infinite;
+}
+
+@keyframes binaraiq-led-lock-on {
+  0%, 45% { opacity: 0.25; }
+  52%, 88% { opacity: 1; }
+  95%, 100% { opacity: 0.25; }
+}
+
+/* 4. Telemetry Signal along Socketed Conduit -> Bay B-04 */
+.binaraiq-conduit-pulse {
   stroke-dasharray: 22 140;
   stroke-dashoffset: 22;
   opacity: 0;
-  animation: binaraiq-telemetry-travel 8.4s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+  animation: binaraiq-conduit-travel 8.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
 }
 
-@keyframes binaraiq-telemetry-travel {
-  0%, 35% {
+@keyframes binaraiq-conduit-travel {
+  0%, 36% {
     opacity: 0;
     stroke-dashoffset: 22;
   }
-  38% {
+  40% {
     opacity: 1;
     stroke-dashoffset: 22;
   }
-  53% {
+  56% {
     opacity: 1;
     stroke-dashoffset: -120;
   }
-  57%, 100% {
+  60%, 100% {
     opacity: 0;
     stroke-dashoffset: -120;
   }
 }
 
-/* 5. Destination Bay Target Ring & Location Marker Pin */
+/* 5. Destination Bay Target Ring & Location Beacon Pin */
 .binaraiq-dest-ring {
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  animation: binaraiq-dest-ring-pop 8.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: binaraiq-dest-ring-pop 8.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 @keyframes binaraiq-dest-ring-pop {
@@ -172,7 +182,7 @@
     transform: scale(1.06);
   }
   66%, 88% {
-    opacity: 0.75;
+    opacity: 0.8;
     transform: scale(1);
   }
   95%, 100% {
@@ -184,7 +194,7 @@
 .binaraiq-location-pin {
   transform-box: fill-box;
   transform-origin: bottom center;
-  animation: binaraiq-pin-activate 8.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: binaraiq-pin-activate 8.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 @keyframes binaraiq-pin-activate {
@@ -208,41 +218,29 @@
 
 .binaraiq-pin-active-fill {
   opacity: 0;
-  animation: binaraiq-pin-color 8.4s ease-in-out infinite;
+  animation: binaraiq-pin-color 8.6s ease-in-out infinite;
 }
 
 @keyframes binaraiq-pin-color {
-  0%, 46% {
-    opacity: 0;
-  }
-  52%, 88% {
-    opacity: 1;
-  }
-  95%, 100% {
-    opacity: 0;
-  }
+  0%, 46% { opacity: 0; }
+  52%, 88% { opacity: 1; }
+  95%, 100% { opacity: 0; }
 }
 
-/* 6. Asset Record Card State Resolution */
+/* 6. Integrated Projection Readout Resolution */
 .binaraiq-record-pending {
-  animation: binaraiq-record-pending-fade 8.4s ease-in-out infinite;
+  animation: binaraiq-record-pending-fade 8.6s ease-in-out infinite;
 }
 
 @keyframes binaraiq-record-pending-fade {
-  0%, 45% {
-    opacity: 1;
-  }
-  51%, 90% {
-    opacity: 0;
-  }
-  96%, 100% {
-    opacity: 1;
-  }
+  0%, 45% { opacity: 1; }
+  51%, 90% { opacity: 0; }
+  96%, 100% { opacity: 1; }
 }
 
 .binaraiq-record-resolved {
   opacity: 0;
-  animation: binaraiq-record-resolved-show 8.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: binaraiq-record-resolved-show 8.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 @keyframes binaraiq-record-resolved-show {
@@ -260,13 +258,14 @@
   }
 }
 
-/* Reduced motion: clean, legible static showcase at resolved checkpoint/destination */
+/* Reduced motion: clean resolved hardware state */
 @media (prefers-reduced-motion: reduce) {
   .binaraiq-svg .binaraiq-moving-asset,
   .binaraiq-svg .binaraiq-scan-beam,
-  .binaraiq-svg .binaraiq-led-scan,
-  .binaraiq-svg .binaraiq-led-verified,
-  .binaraiq-svg .binaraiq-telemetry-pulse,
+  .binaraiq-svg .binaraiq-projection-column,
+  .binaraiq-svg .binaraiq-led-crimson,
+  .binaraiq-svg .binaraiq-led-blue,
+  .binaraiq-svg .binaraiq-conduit-pulse,
   .binaraiq-svg .binaraiq-dest-ring,
   .binaraiq-svg .binaraiq-location-pin,
   .binaraiq-svg .binaraiq-pin-active-fill,
@@ -277,45 +276,17 @@
 
   .binaraiq-svg .binaraiq-moving-asset {
     opacity: 1;
-    transform: translate(144px, 72px);
+    transform: translate(162px, 81px);
   }
 
-  .binaraiq-svg .binaraiq-scan-beam {
-    opacity: 0.35;
-  }
-
-  .binaraiq-svg .binaraiq-led-scan {
-    opacity: 0.25;
-  }
-
-  .binaraiq-svg .binaraiq-led-verified {
-    opacity: 1;
-  }
-
-  .binaraiq-svg .binaraiq-telemetry-pulse {
-    opacity: 0;
-  }
-
-  .binaraiq-svg .binaraiq-dest-ring {
-    opacity: 0.85;
-    transform: scale(1);
-  }
-
-  .binaraiq-svg .binaraiq-location-pin {
-    opacity: 1;
-    transform: translateY(0px) scale(1);
-  }
-
-  .binaraiq-svg .binaraiq-pin-active-fill {
-    opacity: 1;
-  }
-
-  .binaraiq-svg .binaraiq-record-pending {
-    opacity: 0;
-  }
-
-  .binaraiq-svg .binaraiq-record-resolved {
-    opacity: 1;
-    transform: translateY(0px);
-  }
+  .binaraiq-svg .binaraiq-scan-beam { opacity: 0.25; }
+  .binaraiq-svg .binaraiq-projection-column { opacity: 0.9; }
+  .binaraiq-svg .binaraiq-led-crimson { opacity: 0.3; }
+  .binaraiq-svg .binaraiq-led-blue { opacity: 1; }
+  .binaraiq-svg .binaraiq-conduit-pulse { opacity: 0; }
+  .binaraiq-svg .binaraiq-dest-ring { opacity: 0.85; transform: scale(1); }
+  .binaraiq-svg .binaraiq-location-pin { opacity: 1; transform: translateY(0px) scale(1); }
+  .binaraiq-svg .binaraiq-pin-active-fill { opacity: 1; }
+  .binaraiq-svg .binaraiq-record-pending { opacity: 0; }
+  .binaraiq-svg .binaraiq-record-resolved { opacity: 1; transform: translateY(0px); }
 }

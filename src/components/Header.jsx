@@ -20,7 +20,8 @@ export default function Header({ currentRoute, onNavigate, onOpenContact }) {
     { id: 'capabilities', label: 'Capabilities' },
     { id: 'products', label: 'Products' },
     { id: 'industries', label: 'Industries' },
-    { id: 'contact', label: 'Contact' }
+    { id: 'contact', label: 'Contact' },
+    { id: 'animations', label: 'Animations' }
   ];
 
   const handleLinkClick = (id) => {
