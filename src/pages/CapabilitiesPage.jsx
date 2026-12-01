@@ -33,7 +33,7 @@ export default function CapabilitiesPage({ onNavigate, onOpenContact }) {
         <div className="site-container">
           <div style={{ maxWidth: '800px' }}>
             <span className="label-eyebrow">Enterprise Capabilities</span>
-            <h1 className="display-title" style={{ marginTop: '0.75rem', marginBottom: '1.25rem', color: '#2D282A' }}>
+            <h1 className="display-title" style={{ marginTop: '0.75rem', marginBottom: '1.25rem' }}>
               Engineered for <span className="text-red">Real Outcomes.</span>
             </h1>
             <p className="body-large">
@@ -47,40 +47,20 @@ export default function CapabilitiesPage({ onNavigate, onOpenContact }) {
       <section className="section-spacing bg-warm-gray" style={{ borderTop: '1px solid #E7E5E3', borderBottom: '1px solid #E7E5E3' }}>
         <div className="site-container">
           {/* Capability Navigation Tabs */}
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '0.75rem',
-              marginBottom: '2.5rem',
-              backgroundColor: '#FFFFFF',
-              padding: '0.75rem',
-              borderRadius: '12px',
-              border: '1px solid #E7E5E3'
-            }}
-          >
+          <div className="capability-tabs">
             {CAPABILITIES.map((cap, idx) => (
               <button
                 key={cap.id}
                 onClick={() => setSelectedCap(idx)}
+                className="capability-tab-btn"
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.6rem',
-                  padding: '0.75rem 1.25rem',
-                  borderRadius: '8px',
                   backgroundColor: selectedCap === idx ? '#2D282A' : 'transparent',
                   color: selectedCap === idx ? '#FFFFFF' : '#2D282A',
-                  border: 'none',
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                   {React.cloneElement(icons[idx], {
-                    size: 18,
+                    size: 16,
                     color: selectedCap === idx ? '#FFFFFF' : 'var(--color-primary-red)'
                   })}
                 </div>
@@ -98,11 +78,11 @@ export default function CapabilitiesPage({ onNavigate, onOpenContact }) {
                   backgroundColor: '#FFFFFF',
                   borderRadius: '20px',
                   border: '1px solid #E7E5E3',
-                  padding: 'clamp(2rem, 4vw, 3.5rem)',
+                  padding: 'clamp(1.25rem, 4vw, 3.5rem)',
                   boxShadow: '0 10px 30px rgba(0,0,0,0.04)'
                 }}
               >
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem', alignItems: 'flex-start' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 'clamp(1.75rem, 4vw, 3rem)', alignItems: 'flex-start' }}>
                   {/* Left Column: Positioning & Services */}
                   <div>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
@@ -201,7 +181,7 @@ export default function CapabilitiesPage({ onNavigate, onOpenContact }) {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '2rem' }}>
             {CAPABILITIES.map((cap, idx) => (
               <div key={cap.id} className="editorial-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>

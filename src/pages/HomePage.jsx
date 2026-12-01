@@ -22,8 +22,8 @@ import {
 import PartnerBadges from '../components/PartnerBadges';
 import ProductLogo from '../components/ProductLogo';
 import BinaraIQSvg from '../components/illustrations/BinaraIQSvg';
-import ProNexaIQSvg from '../components/illustrations/ProNexaIQSvg';
-import MetaFlowIQSvg from '../components/illustrations/MetaFlowIQSvg';
+import ProNexaIQHardwareSvg from '../components/illustrations/ProNexaIQHardwareSvg';
+import MetaFlowIQHardwareSvg from '../components/illustrations/MetaFlowIQHardwareSvg';
 
 export default function HomePage({ onNavigate, onOpenContact }) {
   const [activeStep, setActiveStep] = useState(0);
@@ -42,18 +42,18 @@ export default function HomePage({ onNavigate, onOpenContact }) {
       <section className="section-spacing home-hero" aria-labelledby="home-hero-title">
         <div className="site-container home-hero-layout">
           <div className="home-hero-content">
-            <div style={{ marginBottom: '1.25rem' }}>
+            <div style={{ marginBottom: '1rem' }}>
               <span className="pill-badge pill-badge-blue" style={{ letterSpacing: '0.08em', fontWeight: 700 }}>
                 {BRAND_INFO.supportingStatement}
               </span>
             </div>
 
-            <h1 id="home-hero-title" className="display-title reveal-on-scroll delay-2" style={{ marginBottom: '1.5rem' }}>
+            <h1 id="home-hero-title" className="display-title reveal-on-scroll delay-2" style={{ fontSize: 'clamp(2.45rem, 4.3vw, 4rem)', marginBottom: '1.25rem' }}>
               Understand First.<br />
               <span className="text-red">Build What Matters.</span>
             </h1>
 
-            <p className="body-large reveal-on-scroll delay-3" style={{ marginBottom: '2.25rem', maxWidth: '580px' }}>
+            <p className="body-large reveal-on-scroll delay-3" style={{ marginBottom: '1.75rem', maxWidth: '560px' }}>
               {BRAND_INFO.description}
             </p>
 
@@ -372,9 +372,11 @@ export default function HomePage({ onNavigate, onOpenContact }) {
                   transition: 'background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease'
                 }}
               >
-                {product.id === 'binaraiq' && <BinaraIQSvg />}
-                {product.id === 'pronexaiq' && <ProNexaIQSvg />}
-                {product.id === 'metaflowiq' && <MetaFlowIQSvg />}
+                <div style={{ marginBottom: '1.5rem' }}>
+                  {product.id === 'binaraiq' && <BinaraIQSvg className="binaraiq-stage--flush" />}
+                  {product.id === 'pronexaiq' && <ProNexaIQHardwareSvg />}
+                  {product.id === 'metaflowiq' && <MetaFlowIQHardwareSvg />}
+                </div>
 
                 <span
                   className="pill-badge"
@@ -498,7 +500,7 @@ export default function HomePage({ onNavigate, onOpenContact }) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
               gap: '2.5rem',
               alignItems: 'center',
               backgroundColor: '#2D282A',
@@ -575,7 +577,7 @@ export default function HomePage({ onNavigate, onOpenContact }) {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
                   gap: '2.5rem',
                   alignItems: 'center'
                 }}
@@ -633,7 +635,7 @@ export default function HomePage({ onNavigate, onOpenContact }) {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
                   gap: '2.5rem',
                   alignItems: 'center'
                 }}
@@ -691,7 +693,7 @@ export default function HomePage({ onNavigate, onOpenContact }) {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
                   gap: '2.5rem',
                   alignItems: 'center'
                 }}
@@ -804,7 +806,7 @@ export default function HomePage({ onNavigate, onOpenContact }) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
               gap: '1.5rem'
             }}
           >
@@ -898,7 +900,7 @@ export default function HomePage({ onNavigate, onOpenContact }) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
               gap: '3rem',
               alignItems: 'center'
             }}

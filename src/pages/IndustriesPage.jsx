@@ -30,7 +30,7 @@ export default function IndustriesPage({ onNavigate, onOpenContact }) {
         <div className="site-container">
           <div style={{ maxWidth: '820px' }}>
             <span className="label-eyebrow">Industry Experience</span>
-            <h1 className="display-title" style={{ marginTop: '0.75rem', marginBottom: '1.25rem', color: '#2D282A' }}>
+            <h1 className="display-title" style={{ marginTop: '0.75rem', marginBottom: '1.25rem' }}>
               Deep Domain Knowledge. <br />
               <span className="text-red">Proven Enterprise Focus.</span>
             </h1>
@@ -47,7 +47,7 @@ export default function IndustriesPage({ onNavigate, onOpenContact }) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
               gap: '2rem'
             }}
           >
@@ -121,10 +121,10 @@ export default function IndustriesPage({ onNavigate, onOpenContact }) {
             style={{
               backgroundColor: '#2D282A',
               borderRadius: '20px',
-              padding: 'clamp(2.5rem, 5vw, 4rem)',
+              padding: 'clamp(1.5rem, 5vw, 4rem)',
               color: '#FFFFFF',
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
               gap: '2.5rem',
               alignItems: 'center'
             }}

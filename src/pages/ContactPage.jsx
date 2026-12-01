@@ -85,7 +85,7 @@ export default function ContactPage({ onNavigate }) {
         <div className="site-container">
           <div style={{ maxWidth: '780px' }}>
             <span className="label-eyebrow">Contact &amp; Engagement</span>
-            <h1 className="display-title" style={{ marginTop: '0.75rem', marginBottom: '1.25rem', color: '#2D282A' }}>
+            <h1 className="display-title" style={{ marginTop: '0.75rem', marginBottom: '1.25rem' }}>
               Let’s Build <span className="text-red">What’s Next.</span>
             </h1>
             <p className="body-large">
@@ -101,14 +101,14 @@ export default function ContactPage({ onNavigate }) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
               gap: 'clamp(2rem, 5vw, 4rem)',
               alignItems: 'flex-start'
             }}
           >
             {/* Left: Contact Info & Delivery Channels */}
             <div>
-              <div style={{ backgroundColor: '#2D282A', borderRadius: '16px', padding: '2.5rem', color: '#FFFFFF', marginBottom: '2rem' }}>
+              <div style={{ backgroundColor: '#2D282A', borderRadius: '16px', padding: 'clamp(1.5rem, 4vw, 2.5rem)', color: '#FFFFFF', marginBottom: '2rem' }}>
                 <h3 style={{ fontSize: '1.5rem', color: '#FFFFFF', marginBottom: '1rem', fontWeight: 700 }}>
                   Direct Contact
                 </h3>

@@ -125,7 +125,7 @@ export default function AnimationsPage() {
         <div className="site-container">
           <div style={{ maxWidth: '820px' }}>
             <span className="label-eyebrow">Illustration Lab &amp; Confirmation</span>
-            <h1 className="display-title" style={{ marginTop: '0.75rem', marginBottom: '1.15rem', color: '#2D282A' }}>
+            <h1 className="display-title" style={{ marginTop: '0.75rem', marginBottom: '1.15rem' }}>
               Product Animation <span className="text-red">Style Gallery.</span>
             </h1>
             <p className="body-large">

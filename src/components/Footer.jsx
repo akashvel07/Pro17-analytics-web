@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowUpRight, Mail, Globe, MapPin } from 'lucide-react';
 import ProLogo from './ProLogo';
 import { BRAND_INFO, CAPABILITIES, PRODUCTS } from '../data/content';
-import VectorWordmark from './VectorWordmark';
 import Snowfall from './Snowfall';
 
 export default function Footer({ onNavigate, onOpenContact }) {
@@ -189,9 +188,9 @@ export default function Footer({ onNavigate, onOpenContact }) {
           }}
         >
           <div>
-            <strong style={{ color: '#FFFFFF' }}>Delivery Ecosystem:</strong> Seamless cross-border collaboration across USA, Canada, India, and Singapore.
+            <strong style={{ color: '#FFFFFF' }}>Delivery Ecosystem:</strong> Seamless cross-border collaboration across global
           </div>
-          <div style={{ display: 'flex', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem 1.15rem' }}>
             <span>USA</span>
             <span>•</span>
             <span>CANADA</span>
@@ -200,44 +199,6 @@ export default function Footer({ onNavigate, onOpenContact }) {
             <span>•</span>
             <span>SINGAPORE</span>
           </div>
-        </div>
-
-        {/* Monumental Interactive WebGL Vector Wordmark */}
-        <div
-          style={{
-            margin: '2rem 0 3rem 0',
-            width: '100%',
-            height: 'clamp(180px, 24vw, 300px)',
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          <VectorWordmark
-            text="PRO17 ANALYTICS"
-            background="transparent"
-            textColor="#FFFFFF"
-            shade="#9E969A"
-            accent="#A21D21"
-            reach={380}
-            speed={50}
-            damping={60}
-            font={{
-              fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
-              fontWeight: 800,
-              fontSize: '240px',
-              letterSpacing: '-0.025em',
-            }}
-            handles={{
-              size: 110,
-              spread: 28,
-              labels: true,
-            }}
-            style={{
-              width: '100%',
-              height: '100%',
-              minHeight: 'unset',
-            }}
-          />
         </div>
 
         {/* Legal & Copyright */}

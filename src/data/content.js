@@ -180,8 +180,8 @@ export const PRODUCTS = [
   {
     id: "pronexaiq",
     name: "ProNexaIQ™",
-    logo: { src: '/images/ProNexaIQ-Logo.png', width: 8471, height: 1240 },
-    badge: "AI-Powered Data Control Tower",
+    logo: { src: '/images/ProNexaIQ-Logo.png', darkSrc: '/images/ProNexaIQ-Logo-wt.png', width: 8471, height: 1240 },
+    badge: "AI-Powered Data Governance",
     tagline: "Connect. Govern. Observe. Act.",
     description: "Transform complex enterprise data environments into trusted, actionable intelligence. ProNexaIQ™ brings together data discovery, data quality monitoring, lineage, governance visibility, and AI-assisted insights to help organizations improve data reliability, accelerate issue resolution, and make confident business decisions.",
     capabilities: [
@@ -293,7 +293,7 @@ export const INDUSTRIES = [
     name: "Logistics",
     focus: "End-to-End Fleet & Cargo Visibility",
     challenges: "Cargo location blind spots, inefficient transfer handoffs, and disjointed transport management systems.",
-    solutions: "Real-time tracking tags, automated workflow triggers at distribution checkpoints, and unified transit data control towers."
+    solutions: "Real-time tracking tags, automated workflow triggers at distribution checkpoints, and unified transit data governance."
   }
 ];
 

@@ -109,7 +109,7 @@ export function ProNexaIQDemo() {
       <div style={{ padding: '0.75rem 1rem', borderBottom: '1px solid #3F373A', display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#2D282A' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
           <Cpu size={16} color="var(--color-secondary-blue-on-dark)" />
-          <span style={{ fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.05em', color: '#EDE8EA' }}>PRONEXAIQ™ DATA CONTROL TOWER</span>
+          <span style={{ fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.05em', color: '#EDE8EA' }}>PRONEXAIQ™ DATA GOVERNANCE HUB</span>
         </div>
         <span style={{ fontSize: '0.75rem', color: '#10B981', fontWeight: 600 }}>● Pipelines Healthy</span>
       </div>

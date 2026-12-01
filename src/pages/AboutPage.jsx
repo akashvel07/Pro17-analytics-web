@@ -12,7 +12,7 @@ export default function AboutPage({ onNavigate, onOpenContact }) {
         <div className="site-container">
           <div style={{ maxWidth: '820px' }}>
             <span className="label-eyebrow">About Pro17Analytics</span>
-            <h1 className="display-title" style={{ marginTop: '0.75rem', marginBottom: '1.5rem', color: '#2D282A' }}>
+            <h1 className="display-title" style={{ marginTop: '0.75rem', marginBottom: '1.5rem' }}>
               Technology works best when it starts with <span className="text-red">understanding.</span>
             </h1>
             <p className="body-large" style={{ fontSize: '1.25rem', lineHeight: 1.6, marginBottom: '2rem' }}>
@@ -38,7 +38,7 @@ export default function AboutPage({ onNavigate, onOpenContact }) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
               gap: '3rem',
               alignItems: 'center'
             }}
@@ -163,7 +163,7 @@ export default function AboutPage({ onNavigate, onOpenContact }) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
               gap: '3rem',
               alignItems: 'center'
             }}
