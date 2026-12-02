@@ -16,6 +16,7 @@ import MetaFlowIQStyle4Svg from '../components/illustrations/MetaFlowIQStyle4Svg
 import BinaraIQStyle5Svg from '../components/illustrations/BinaraIQStyle5Svg';
 import ProNexaIQStyle5Svg from '../components/illustrations/ProNexaIQStyle5Svg';
 import MetaFlowIQStyle5Svg from '../components/illustrations/MetaFlowIQStyle5Svg';
+import BinaraIQStyle6Svg from '../components/illustrations/BinaraIQStyle6Svg';
 
 const STYLE_CATALOG = [
   {
@@ -81,9 +82,14 @@ const STYLE_CATALOG = [
   {
     id: 'style-06',
     number: '06',
-    title: 'Soft Extruded Matte Modules',
-    summary: 'Minimal low-contrast matte hardware blocks with soft elevation and calm motion.',
-    status: 'Placeholder'
+    title: 'Vision Putaway & Real-Time Telemetry Ledger',
+    summary: 'Diagonal operational aisle featuring automated carrier putaway, optical ID scan cone, dashed 3D target bay wireframe, synchronized step progress, and live inventory sync card.',
+    status: 'Partial',
+    badgeLabel: '1 / 3 Ready · BinaraIQ™',
+    renderProduct: (productId) => {
+      if (productId === 'binaraiq') return <BinaraIQStyle6Svg />;
+      return null;
+    }
   },
   {
     id: 'style-07',
@@ -141,16 +147,17 @@ export default function AnimationsPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
             {STYLE_CATALOG.map((style) => {
               const isBuilt = style.status === 'Built';
+              const hasAnyBuilt = isBuilt || style.status === 'Partial';
 
               return (
                 <article
                   key={style.id}
                   style={{
-                    backgroundColor: isBuilt ? '#FFFFFF' : '#FAF9F8',
+                    backgroundColor: hasAnyBuilt ? '#FFFFFF' : '#FAF9F8',
                     border: '1px solid #E5E1E2',
                     borderRadius: '20px',
                     padding: 'clamp(1.5rem, 3vw, 2.25rem)',
-                    boxShadow: isBuilt ? '0 8px 24px rgba(45, 40, 42, 0.04)' : 'none'
+                    boxShadow: hasAnyBuilt ? '0 8px 24px rgba(45, 40, 42, 0.04)' : 'none'
                   }}
                 >
                   {/* Style Header */}
@@ -158,17 +165,17 @@ export default function AnimationsPage() {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.45rem' }}>
                         <span
-                          className={`pill-badge ${isBuilt ? 'pill-badge-blue' : ''}`}
-                          style={!isBuilt ? { backgroundColor: '#EFECEC', color: '#6E686A' } : undefined}
+                          className={`pill-badge ${hasAnyBuilt ? 'pill-badge-blue' : ''}`}
+                          style={!hasAnyBuilt ? { backgroundColor: '#EFECEC', color: '#6E686A' } : undefined}
                         >
                           Style {style.number}
                         </span>
                         <span
-                          className={`pill-badge ${isBuilt ? 'pill-badge-red' : ''}`}
-                          style={!isBuilt ? { backgroundColor: '#FFFFFF', border: '1px solid #E5E1E2', color: '#6E686A' } : undefined}
+                          className={`pill-badge ${hasAnyBuilt ? 'pill-badge-red' : ''}`}
+                          style={!hasAnyBuilt ? { backgroundColor: '#FFFFFF', border: '1px solid #E5E1E2', color: '#6E686A' } : undefined}
                         >
-                          {isBuilt ? <CheckCircle2 size={12} /> : <Layers size={12} />}
-                          <span>{isBuilt ? 'Ready · 3 Products' : 'Placeholder Slot'}</span>
+                          {hasAnyBuilt ? <CheckCircle2 size={12} /> : <Layers size={12} />}
+                          <span>{style.badgeLabel || (isBuilt ? 'Ready · 3 Products' : 'Placeholder Slot')}</span>
                         </span>
                       </div>
                       <h2 style={{ fontSize: 'clamp(1.25rem, 2vw, 1.55rem)', color: '#2D282A', marginBottom: '0.3rem' }}>
@@ -188,24 +195,27 @@ export default function AnimationsPage() {
                       gap: '1.25rem'
                     }}
                   >
-                    {products.map((prod) => (
-                      <div
-                        key={`${style.id}-${prod.id}`}
-                        style={{
-                          backgroundColor: isBuilt ? '#FAF9F8' : '#FFFFFF',
-                          border: isBuilt ? '1px solid #E5E1E2' : '1px dashed #D6D1D3',
-                          borderRadius: '14px',
-                          padding: '1rem'
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.65rem' }}>
-                          <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#2D282A' }}>{prod.name}</span>
-                          <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#6E686A' }}>{prod.badge}</span>
-                        </div>
+                    {products.map((prod) => {
+                      const rendered = style.renderProduct ? style.renderProduct(prod.id) : null;
 
-                        {isBuilt ? (
-                          style.renderProduct(prod.id)
-                        ) : (
+                      return (
+                        <div
+                          key={`${style.id}-${prod.id}`}
+                          style={{
+                            backgroundColor: rendered ? '#FAF9F8' : '#FFFFFF',
+                            border: rendered ? '1px solid #E5E1E2' : '1px dashed #D6D1D3',
+                            borderRadius: '14px',
+                            padding: '1rem'
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.65rem' }}>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#2D282A' }}>{prod.name}</span>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#6E686A' }}>{prod.badge}</span>
+                          </div>
+
+                          {rendered ? (
+                            rendered
+                          ) : (
                           <div
                             style={{
                               width: '100%',
@@ -232,7 +242,8 @@ export default function AnimationsPage() {
                           </div>
                         )}
                       </div>
-                    ))}
+                    );
+                  })}
                   </div>
                 </article>
               );

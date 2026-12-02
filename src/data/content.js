@@ -100,7 +100,7 @@ export const CAPABILITIES = [
   },
   {
     id: "integration-automation",
-    title: "Integration + Automation",
+    title: "Integration & Automation",
     positioning: "Connect enterprise systems and streamline operations.",
     summary: "Break operational friction with resilient API fabrics, synchronous data flows, and intelligent end-to-end workflows.",
     services: [
@@ -114,7 +114,7 @@ export const CAPABILITIES = [
   },
   {
     id: "cloud-digital",
-    title: "Cloud + Digital Engineering",
+    title: "Cloud & Digital Engineering",
     positioning: "Modernize applications and infrastructure for scale.",
     summary: "Architecting resilient, cost-efficient cloud native ecosystems that scale seamlessly with enterprise demand.",
     services: [
@@ -128,7 +128,7 @@ export const CAPABILITIES = [
   },
   {
     id: "iot-connected",
-    title: "IoT + Connected Operations",
+    title: "IoT & Connected Support Operations",
     positioning: "Connect physical assets with real-time intelligence.",
     summary: "Bridging the physical and digital divide with advanced sensor telemetry, edge compute, and automated visibility.",
     services: [

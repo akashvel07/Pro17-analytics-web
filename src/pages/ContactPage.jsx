@@ -278,7 +278,7 @@ export default function ContactPage({ onNavigate }) {
                       <option value="Data & AI">Data &amp; AI</option>
                       <option value="Integration & Automation">Integration &amp; Automation</option>
                       <option value="Cloud & Digital Engineering">Cloud &amp; Digital Engineering</option>
-                      <option value="IoT & Connected Operations">IoT &amp; Connected Operations</option>
+                      <option value="IoT & Connected Support Operations">IoT &amp; Connected Support Operations</option>
                       <option value="Enterprise ERP">Enterprise Application &amp; ERP</option>
                       {/* ProSageIQ removed from options */}
                       <option value="Products (BinaraIQ / ProNexaIQ / MetaFlowIQ)">Products &amp; Platforms Demo</option>
